@@ -27,4 +27,4 @@ acúmulo visual de resíduos → dados ambientais brasileiros → "jogar fora" n
 Cada dado exibido deve ter fonte e ano explícitos.
 
 ## Fora de escopo por ora
-Assets de fotografia, dados ambientais reais e roteiro operacional final de cada etapa (a mecânica não depende deles).
+Assets de fotografia e roteiro operacional final de cada etapa (a mecânica não depende deles). Os dados ambientais nacionais já vêm de `src/data/verified.ts` (mesma fonte do fallback estático e do palco).

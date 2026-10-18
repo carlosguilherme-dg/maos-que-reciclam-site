@@ -11,6 +11,18 @@ export const sections = [
 
 export type SectionId = (typeof sections)[number]['id'];
 
+/**
+ * MODO DEMONSTRAÇÃO — configuração única.
+ * `true`: o site exibe o conteúdo fictício de `src/data/demo.ts` (perfis, pontos de coleta e
+ * indicadores de exemplo) e o selo discreto abaixo. `false`: volta ao conteúdo pendente de
+ * `src/data/content.ts`, sem selo. Desligue antes de qualquer publicação.
+ * Os dados verificados (`src/data/verified.ts`) aparecem nos dois modos e nunca levam marca de demo.
+ */
+export const demoMode = true;
+
+/** Texto do selo fixo exibido enquanto `demoMode` estiver ativo (ver DemoBadge). */
+export const demoBadgeLabel = 'Protótipo · conteúdo demonstrativo';
+
 export const site = {
   name: 'Mãos que Reciclam',
   description:

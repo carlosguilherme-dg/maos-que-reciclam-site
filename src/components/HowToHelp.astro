@@ -1,11 +1,14 @@
 ---
 /**
  * Como ajudar — quatro caminhos com hierarquia (não são quatro cards iguais).
- * Nenhum valor real: pontos, horários, materiais, WhatsApp e PIX são pendências da ONG.
+ * Nenhum valor real: pontos, horários, materiais, WhatsApp e PIX são pendências da ONG. Os pontos
+ * vêm de `active.collectionPoints` (fictícios com `demoMode` ligado; ver src/data/active.ts).
  * Ações sem destino confirmado viram botões desabilitados (nunca links "#" nem URLs inventadas):
  * ao preencher `mapUrl` / `channels[].href` em src/data/content.ts, passam a ser links reais.
  */
-import { channels, collectionPoints, collectionRequesters } from '../data/content';
+import { channels, collectionRequesters } from '../data/content';
+import { active } from '../data/active';
+import Photo from './Photo.astro';
 
 const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
 ---
@@ -43,11 +46,14 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
       <div class="points">
         <div class="points__head">
           <h4 class="eyebrow">Pontos de coleta</h4>
-          <span class="pending">Pontos, endereços e materiais a confirmar</span>
+          <span class="pending">{active.notes.points}</span>
         </div>
         {
-          collectionPoints.map((point) => (
+          active.collectionPoints.map((point) => (
             <article class="point" aria-labelledby={point.id}>
+              <div class="point__photo">
+                <Photo label="FOTO" hint="ponto de coleta" image={point.image} alt={point.imageAlt} />
+              </div>
               <div class="point__top">
                 <span class="point__icon" aria-hidden="true">
                   <span />
@@ -57,6 +63,12 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
                     {point.name}
                   </h5>
                   <p class="point__address">{point.address}</p>
+                  {/* O nome já diz "demonstrativo": o selo é só visual, para não repetir o aviso. */}
+                  {point.demo && (
+                    <span class="pending point__demo" aria-hidden="true">
+                      Endereço fictício · demonstração
+                    </span>
+                  )}
                 </div>
               </div>
               <dl class="point__facts">
@@ -102,7 +114,7 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
           <span class="path__num">02</span>
           <h3>Precisa de coleta?</h3>
         </div>
-        <p>Atendimento a quem gera recicláveis em volume:</p>
+        <p>Públicos que podem vir a solicitar coleta — exemplos, ainda a confirmar:</p>
         <ul class="dot-list">
           {collectionRequesters.map((who) => <li>{who}</li>)}
         </ul>
@@ -117,7 +129,7 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
             </button>
           )
         }
-        <span class="pending">Número e regras de solicitação a confirmar</span>
+        <span class="pending">Quem pode solicitar, número e regras a confirmar</span>
       </div>
 
       <!-- 03 · Seja parceiro -->
@@ -150,11 +162,11 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
           <dl class="pix__data">
             <div>
               <dt>Chave PIX</dt>
-              <dd class="pix__key">[chave a confirmar]</dd>
+              <dd class="pix__key">Chave a confirmar</dd>
             </div>
             <div>
               <dt>Beneficiário</dt>
-              <dd>[a confirmar]</dd>
+              <dd>Beneficiário a confirmar</dd>
             </div>
           </dl>
         </div>
@@ -260,6 +272,17 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
     border-radius: 6px;
     background: var(--color-paper);
     color: var(--color-text);
+  }
+
+  /* Foto do ponto (4:3 na origem; aqui recorte baixo para não alongar o cartão). */
+  .point__photo {
+    height: clamp(7rem, 16vw, 9.5rem);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+  }
+
+  .point__demo {
+    margin-top: 0.625rem;
   }
 
   .point__top {

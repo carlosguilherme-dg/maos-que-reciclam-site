@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { site } from '../data/site';
+import DemoBadge from '../components/DemoBadge.astro';
+import { demoMode, site } from '../data/site';
 import fontUrl from '../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2?url';
 
 interface Props {
@@ -30,6 +31,7 @@ const { title = site.name, description = site.description } = Astro.props;
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    {demoMode && <DemoBadge />}
     <SiteHeader />
     <main id="conteudo">
       <slot />

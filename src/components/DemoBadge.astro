@@ -1,0 +1,46 @@
+---
+/**
+ * Selo do modo demonstração. Só é renderizado quando `demoMode` está ligado (BaseLayout), então
+ * desligar a configuração em src/data/site.ts o remove por inteiro.
+ *
+ * Fixo no canto superior esquerdo, logo ABAIXO do header, fora do fluxo (position: fixed): não ocupa
+ * espaço, não toca o header e não altera medidas das cenas fixadas. É a faixa que os palcos animados
+ * deixam livre (embaixo ficam os capítulos e os rótulos das colunas; "Pular animação" fica à
+ * direita). Não captura cliques. É a ÚNICA indicação anunciada
+ * por leitores de tela; as marcações visuais por item ficam ocultas da tecnologia assistiva para o
+ * aviso não ser repetido dezenas de vezes.
+ */
+import { demoBadgeLabel } from '../data/site';
+---
+
+<p class="demo-badge" role="note">{demoBadgeLabel}</p>
+
+<style>
+  .demo-badge {
+    position: fixed;
+    left: 0.75rem;
+    top: calc(var(--header-height) + 0.5rem);
+    z-index: 40; /* abaixo do header (50) e do menu em tela cheia */
+    max-width: calc(100vw - 1.5rem);
+    margin: 0;
+    padding: 0.3125rem 0.75rem;
+    border: 1px solid var(--color-pending-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-pending-bg);
+    box-shadow: 0 1px 4px rgb(14 62 39 / 0.16);
+    color: var(--color-pending-text);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  /* Impressão: o selo entra no fluxo em vez de flutuar sobre o conteúdo. */
+  @media print {
+    .demo-badge {
+      position: static;
+    }
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
-import { indicators, pillars, timeline } from '../data/content';
-import Placeholder from './Placeholder.astro';
+import { pillars, timeline } from '../data/content';
+import { active } from '../data/active';
+import { media } from '../data/media';
+import Photo from './Photo.astro';
 ---
 
 <section id="quem-somos" class="section about" aria-labelledby="quem-somos-titulo">
@@ -34,23 +36,27 @@ import Placeholder from './Placeholder.astro';
         ))
       }
     </ol>
-    <span class="pending">Linha do tempo provisória — marcos a confirmar (só a formalização em 2025 foi informada)</span>
+    <span class="pending">{active.notes.timeline}</span>
 
     <div class="impact">
       <div class="impact__head">
         <h3 class="eyebrow">Nosso impacto</h3>
-        <span class="pending">Números a confirmar — nenhum valor foi estimado</span>
+        <span class="pending">{active.notes.indicators}</span>
       </div>
       <dl class="impact__list">
         {
-          indicators.map((label) => (
+          active.indicators.map((indicator) => (
             <div class="impact__item">
               <dt>
-                <span class="pending-value" role="img" aria-label="valor a confirmar">
-                  XX
-                </span>
+                {indicator.value ? (
+                  <span class="pending-value">{indicator.value}</span>
+                ) : (
+                  <span class="pending-value" role="img" aria-label="valor a confirmar">
+                    XX
+                  </span>
+                )}
               </dt>
-              <dd>{label}</dd>
+              <dd>{indicator.label}</dd>
             </div>
           ))
         }
@@ -59,7 +65,7 @@ import Placeholder from './Placeholder.astro';
 
     <div class="beliefs">
       <div class="beliefs__photo">
-        <Placeholder label="FOTO" hint="associadas e associados em trabalho coletivo" />
+        <Photo {...media.about} />
       </div>
       <div>
         <h3 class="eyebrow">No que acreditamos</h3>

@@ -1,14 +1,18 @@
 ---
 /**
  * Catadores — transição da cena anterior + carrossel de pessoas.
- * Todas as pessoas são MOCKS neutros ("Pessoa 0N"): sem nomes, fotos ou falas reais até haver
- * autorização. Sem JS, todos os slides aparecem em sequência; com JS vira carrossel (um por vez).
+ * As pessoas vêm de `active.people` (src/data/active.ts): perfis FICTÍCIOS de demonstração com
+ * `demoMode` ligado, ou mocks "Pessoa 0N" com ele desligado. Nenhuma é pessoa real até haver
+ * autorização. Para exibir retratos reais basta preencher `image`/`imageAlt` nos dados.
+ * Sem JS, todos os slides aparecem em sequência; com JS vira carrossel (um por vez).
  * Autoplay: `data-autoplay` em milissegundos (remova o atributo para desligar). Nunca inicia com
  * prefers-reduced-motion.
  */
-import { people } from '../data/content';
-import Placeholder from './Placeholder.astro';
+import { active } from '../data/active';
+import { media } from '../data/media';
+import Photo from './Photo.astro';
 
+const people = active.people;
 const total = people.length;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
@@ -18,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="bridge">
       <div class="bridge__ring">
         <div class="bridge__photo">
-          <Placeholder label="FOTO" hint="mãos" />
+          <Photo {...media.hands} />
         </div>
         <span class="bridge__dot" aria-hidden="true"></span>
       </div>
@@ -42,7 +46,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       class="carousel"
       role="region"
       aria-roledescription="carrossel"
-      aria-label="Pessoas da associação"
+      aria-label={active.peopleLabel}
       data-carousel
       data-autoplay="9000"
     >
@@ -57,9 +61,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
               data-carousel-slide
             >
               <div class="slide__photo">
-                <Placeholder
+                <Photo
                   label={`RETRATO · pessoa ${pad(i + 1)}`}
                   hint="foto com autorização de uso de imagem"
+                  image={person.image}
+                  alt={person.imageAlt}
                 />
                 <span class="slide__count">
                   {pad(i + 1)} / {pad(total)}
@@ -70,10 +76,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   “
                 </span>
                 <blockquote>{person.quote}</blockquote>
+                {person.story && <p class="slide__story">{person.story}</p>}
                 <figcaption>
                   <span class="slide__name">{person.name}</span>
                   <span class="slide__role">{person.role}</span>
-                  <span class="pending">Mock — substituir por pessoa real, com autorização</span>
+                  {/* Perfil fictício: o aviso é anunciado uma vez, no nome do carrossel; aqui é só visual. */}
+                  {person.demo ? (
+                    <span class="pending" aria-hidden="true">
+                      Perfil fictício · demonstração
+                    </span>
+                  ) : (
+                    <span class="pending">Mock — substituir por pessoa real, com autorização</span>
+                  )}
                 </figcaption>
               </figure>
             </article>
@@ -225,6 +239,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
     letter-spacing: -0.015em;
     line-height: 1.22;
     text-wrap: pretty;
+  }
+
+  .slide__story {
+    max-width: 34em;
+    color: var(--color-text-muted);
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
   }
 
   .slide__body figcaption {

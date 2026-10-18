@@ -11,6 +11,7 @@ Site institucional single-page, sem login, da ONG **Mãos que Reciclam** (associ
 - JS cliente somente onde houver necessidade real (hoje: menu compacto + scroll-spy em `SiteHeader`, carrossel em `Catadores`, scrollytelling em `src/scripts/scrollytelling/`; menu e carrossel em JS nativo, sem biblioteca). Sem framework de UI (React/Vue/Svelte).
 - Node >= 22.22.0 (exigência do Astro 7).
 - `src/data/site.ts`: fonte única da lista/ordem de seções e dados do site. `src/data/content.ts`: conteúdo estrutural e mocks (timeline, etapas, pessoas mock, pontos de coleta, canais). Canal/ponto sem `href`/`mapUrl` renderiza como pendente (sem link); preencher o dado o transforma em link real.
+- **Dados em três camadas** (`src/data/`): `verified.ts` (dados públicos verificados, com valor, ano-base e fonte: números nacionais de Conscientização; nunca levam marca de demo), `demo.ts` (conteúdo FICTÍCIO: perfis, pontos de coleta, indicadores) e `content.ts` (estrutura e pendências da ONG). `active.ts` escolhe entre demo e pendente; os componentes leem `active`. **Modo demonstração**: a chave única é `demoMode` em `site.ts`; ligado, o site exibe `demo.ts` e o selo fixo "Protótipo · conteúdo demonstrativo" (`DemoBadge`). Desligar antes de publicar. Fotos: `media.ts` + `Photo.astro` (placeholder até haver `image` local de `src/assets`). Coleta de fotos/vídeos com a ONG: `docs/media-shot-list.md`.
 - `src/styles/tokens.css`: design tokens (paleta aprovada). `src/styles/global.css`: base e utilitários (`.container`, `.section`, `.eyebrow`, `.button`, `.pending`, `.pending-value`, `.placeholder`).
 - Uma seção = um componente em `src/components/` (CSS escopado no próprio arquivo); `src/pages/index.astro` só os compõe. `Lockup` (provisório) e `Placeholder` são compartilhados. `src/lib/scenes.ts`: geometria pura e determinística das duas cenas (única fonte: gera os quadros estáticos no build e alimenta a animação no navegador).
 
@@ -52,9 +53,8 @@ Conteúdo abaixo **não** pode aparecer como fato; deve estar marcado com `.pend
 - pontos de coleta, materiais aceitos, regras de solicitação de coleta, detalhes operacionais;
 - parceiros;
 - WhatsApp, Instagram, e-mail; chave PIX;
-- dados ambientais (cada um com fonte e ano explícitos);
 - vídeo institucional, logo em formato utilizável, paleta final, domínio.
 
-Nesta etapa, nada acima é apresentado como fato: logo é lockup provisório, fotos são placeholders (`Placeholder`), pessoas são "Pessoa 0N", números são "XX", botões sem destino confirmado ficam `disabled`.
+Nada acima é apresentado como fato: logo é lockup provisório, fotos são placeholders (`Photo`/`Placeholder`), pessoas, pontos e indicadores são mocks ("Pessoa 0N", "XX") ou, com `demoMode`, conteúdo fictício etiquetado; WhatsApp, Instagram, e-mail e PIX aparecem como "a confirmar"; botões sem destino confirmado ficam `disabled`. Já são dados reais e verificados (em `verified.ts`): os três números nacionais de Conscientização (SINISA 2024, ano-base 2023).
 
 Ao lançar: remover `noindex` de `src/layouts/BaseLayout.astro` e definir `site` em `astro.config.mjs`.

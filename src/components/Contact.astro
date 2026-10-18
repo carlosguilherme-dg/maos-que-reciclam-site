@@ -4,12 +4,13 @@
  * pendentes (sem link, sem "#"). Preencha `channels` em src/data/content.ts quando a ONG confirmar.
  */
 import { channels } from '../data/content';
-import Placeholder from './Placeholder.astro';
+import { media } from '../data/media';
+import Photo from './Photo.astro';
 ---
 
 <section id="contato" class="contact" aria-labelledby="contato-titulo">
   <div class="contact__photo">
-    <Placeholder label="FOTO DE GRUPO" hint="associadas e associados reunidos, ao ar livre" />
+    <Photo {...media.group} />
   </div>
 
   <div class="container">
@@ -38,7 +39,9 @@ import Placeholder from './Placeholder.astro';
                 <div class="channel channel--pending">
                   <span class="channel__label">{channel.label}</span>
                   <span class="channel__value">{channel.display}</span>
-                  <span class="channel__end">a confirmar</span>
+                  <span class="channel__end" aria-hidden="true">
+                    —
+                  </span>
                 </div>
               </li>
             ),
@@ -129,10 +132,7 @@ import Placeholder from './Placeholder.astro';
   }
 
   .channel--pending .channel__end {
-    color: var(--color-pending-text);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    text-transform: uppercase;
+    color: var(--color-text-faint);
   }
 
   /* Cartão sobrepõe a base da foto no desktop. */

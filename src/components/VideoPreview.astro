@@ -3,7 +3,12 @@
  * Bloco do vídeo institucional: SOMENTE visual nesta etapa (sem iframe, sem YouTube, sem scripts
  * de terceiros). A moldura mantém 16:9 fixo; quando o vídeo existir, o carregamento sob demanda
  * entra trocando o botão por um iframe (youtube-nocookie) APÓS o clique, sem alterar o layout.
+ * A capa aceita imagem local: preencha `media.videoCover.image` e `alt` em src/data/media.ts.
  */
+import { media } from '../data/media';
+import Photo from './Photo.astro';
+
+const cover = media.videoCover;
 ---
 
 <section class="video on-dark" aria-labelledby="video-titulo">
@@ -17,9 +22,17 @@
     </div>
 
     <div class="video__frame" data-video>
-      <div class="video__cover" role="img" aria-label="Imagem de capa do vídeo (pendente)">
-        <span aria-hidden="true">IMAGEM DE CAPA DO VÍDEO</span>
-      </div>
+      {
+        cover.image ? (
+          <div class="video__cover video__cover--image">
+            <Photo {...cover} />
+          </div>
+        ) : (
+          <div class="video__cover" role="img" aria-label="Imagem de capa do vídeo (pendente)">
+            <span aria-hidden="true">{cover.label}</span>
+          </div>
+        )
+      }
       <button
         class="video__play"
         type="button"
@@ -30,6 +43,7 @@
         <span aria-hidden="true">Assistir ao vídeo</span>
       </button>
     </div>
+    <p class="video__caption">Vídeo institucional · conteúdo a inserir</p>
   </div>
 </section>
 
@@ -72,6 +86,18 @@
     color: var(--color-on-dark-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
+  }
+
+  /* Com imagem local, a capa deixa de ser o padrão listrado de placeholder. */
+  .video__cover--image {
+    padding: 0;
+    background: none;
+  }
+
+  .video__caption {
+    margin-top: 0.75rem;
+    color: var(--color-on-dark-muted);
+    font-size: var(--text-sm);
   }
 
   .video__play {

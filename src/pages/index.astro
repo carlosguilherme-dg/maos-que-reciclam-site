@@ -11,9 +11,10 @@ import Contact from '../components/Contact.astro';
 ---
 
 <!--
-  Página única. A ordem e as âncoras das seções vivem em src/data/site.ts; o conteúdo estrutural
-  e os mocks, em src/data/content.ts. Tudo que não foi confirmado pela ONG aparece marcado com
-  `.pending` (ver CLAUDE.md). O vídeo institucional é um bloco à parte, sem âncora, entre
+  Página única. A ordem e as âncoras das seções vivem em src/data/site.ts (que também guarda a
+  chave `demoMode`); o conteúdo estrutural e pendente, em src/data/content.ts; os dados públicos
+  verificados, em verified.ts; o conteúdo fictício de demonstração, em demo.ts. Tudo que não foi
+  confirmado pela ONG aparece marcado com `.pending` (ver CLAUDE.md). O vídeo institucional é um bloco à parte, sem âncora, entre
   "Quem somos" e "O que fazemos".
 -->
 <BaseLayout>

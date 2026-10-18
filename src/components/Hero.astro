@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
-import Placeholder from './Placeholder.astro';
+import { media } from '../data/media';
+import Photo from './Photo.astro';
 ---
 
 <section id="inicio" class="hero" aria-labelledby="inicio-titulo">
@@ -20,10 +21,7 @@ import Placeholder from './Placeholder.astro';
   </div>
 
   <div class="hero__photo">
-    <Placeholder
-      label="FOTO HERO"
-      hint="catadora ou catador em ação, retrato próximo, olhar para a câmera, luz natural"
-    />
+    <Photo {...media.hero} loading="eager" />
     <!-- Arco do ciclo: CSS puro, não é cópia da logo. -->
     <div class="hero__arc" aria-hidden="true"><span></span></div>
     <span class="pending hero__badge">Foto real a fornecer pela ONG</span>

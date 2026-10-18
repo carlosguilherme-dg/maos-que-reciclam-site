@@ -4,9 +4,11 @@
  * visual e aria-hidden: todo o texto aqui já existe no HTML estático (fonte semântica) e as ações
  * práticas continuam como HTML normal logo depois do palco. Invisível até o script marcar a
  * seção com data-motion="on" (ver global.css). Ganchos data-awareness-* são usados por
- * src/scripts/scrollytelling/awareness.ts. Nenhum dado real: valores são "XX".
+ * src/scripts/scrollytelling/awareness.ts. Os dados ambientais vêm de src/data/verified.ts, os
+ * mesmos objetos do fallback estático (Awareness.astro): nada é digitado duas vezes.
  */
-import { awarenessChapters, awarenessStats, disposalGroups, guide } from '../data/content';
+import { awarenessChapters, disposalGroups, guide } from '../data/content';
+import { awarenessStats } from '../data/verified';
 import AwarenessScene from './AwarenessScene.astro';
 ---
 
@@ -30,11 +32,13 @@ import AwarenessScene from './AwarenessScene.astro';
           awarenessStats.map((stat, i) => (
             <div class="apanel" data-awareness-panel={`stat-${i + 1}`}>
               <p class="apanel__stat">
-                <span class="pending-value">XX</span>
-                {stat.suffix}
+                <span>{stat.value}</span>
+                {stat.unit && <span class="apanel__unit"> {stat.unit}</span>}
               </p>
-              <p class="apanel__statement">{stat.text}</p>
-              <span class="pending">Dado oficial · fonte e ano a definir</span>
+              <p class="apanel__statement">{stat.meaning}</p>
+              <p class="apanel__source">
+                Ano-base {stat.year} · Fonte: {stat.source}
+              </p>
             </div>
           ))
         }
@@ -160,10 +164,23 @@ import AwarenessScene from './AwarenessScene.astro';
     line-height: 0.95;
   }
 
+  /* A unidade acompanha o valor em corpo menor (mesma proporção do fallback estático). */
+  .apanel__unit {
+    font-size: 0.3em;
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+  }
+
   .apanel__statement {
     font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem);
     font-weight: var(--weight-medium);
     line-height: 1.25;
+  }
+
+  .apanel__source {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.4;
   }
 
   .apanel__subtitle {

@@ -1,5 +1,14 @@
+import type { ImageMetadata } from 'astro';
+
 /**
- * Conteúdo estrutural e mocks das seções.
+ * Conteúdo estrutural e PENDENTE de confirmação da ONG.
+ *
+ * Os dados do site vivem em três camadas:
+ *  - `verified.ts`: dados públicos verificáveis (ex.: números nacionais), com fonte e ano;
+ *  - `demo.ts`: conteúdo FICTÍCIO de demonstração, usado só com `demoMode` ligado (ver `site.ts`);
+ *  - este arquivo: estrutura e placeholders ainda pendentes. `pendingContent` (no fim) é o que o
+ *    site exibe com `demoMode` desligado.
+ * Os componentes não escolhem entre elas: leem `active` (`active.ts`).
  *
  * Nada aqui é informação confirmada pela ONG além do que `CLAUDE.md` registra como fato
  * (associação de catadores e recicladores, Uberlândia/MG, formalizada em 2025). Valores entre
@@ -8,19 +17,35 @@
  * mostra o item como pendente em vez de um link.
  */
 
+/** Perfil exibido no carrossel de Catadores. `demo: true` = pessoa FICTÍCIA de demonstração. */
+export interface Person {
+  /** Somente o primeiro nome. */
+  name: string;
+  role: string;
+  /** Frase em primeira pessoa, nas palavras da própria pessoa. */
+  quote: string;
+  /** Pequena história (2–3 frases). Opcional. */
+  story?: string;
+  /** Retrato local (src/assets). Enquanto ausente, o carrossel mostra o placeholder. */
+  image?: ImageMetadata;
+  /** Texto alternativo do retrato (obrigatório ao preencher `image`). */
+  imageAlt?: string;
+  demo?: boolean;
+}
+
+/** Indicador de impacto da ONG. Sem `value`, a interface mostra "XX" (pendente). */
+export interface Indicator {
+  label: string;
+  value?: string;
+  /** `true` = número de exemplo, não é da ONG. */
+  demo?: boolean;
+}
+
 export const timeline = [
   { when: 'Antes de 2025', what: 'Trabalho coletivo entre catadores.', mark: 'past' },
   { when: '2025', what: 'Formalização da associação.', mark: 'now' },
   { when: 'Hoje', what: 'Rede de catadores e famílias apoiadas.', mark: 'past' },
   { when: 'O futuro', what: 'Mais reconhecimento, estrutura e oportunidades.', mark: 'future' },
-] as const;
-
-/** Indicadores de impacto: SEM valores. Cada um aparece como "XX" até haver número, fonte e ano. */
-export const indicators = [
-  'catadoras e catadores associados',
-  'famílias apoiadas',
-  'toneladas encaminhadas por ano',
-  'pontos de coleta atendidos',
 ] as const;
 
 export const pillars = [
@@ -66,21 +91,22 @@ export const flowSteps = [
   },
 ] as const;
 
-/** Carrossel de Catadores: mocks neutros. Nenhuma pessoa, nome, função ou fala aqui é real. */
-export const people = [
+/** Carrossel de Catadores (pendente): mocks neutros. Nenhuma pessoa, nome, função ou fala aqui é real. */
+const pendingPeople: readonly Person[] = [
   { name: 'Pessoa 01', role: 'Função na associação · a confirmar', quote: 'Espaço reservado para uma frase dita pela própria pessoa sobre o seu trabalho.' },
   { name: 'Pessoa 02', role: 'Função na associação · a confirmar', quote: 'Aqui entrará um depoimento curto, nas palavras de quem fala, registrado com autorização.' },
   { name: 'Pessoa 03', role: 'Função na associação · a confirmar', quote: 'Um trecho sobre a rotina, o orgulho do ofício ou o que mudou com a formalização.' },
   { name: 'Pessoa 04', role: 'Função na associação · a confirmar', quote: 'Uma lembrança, um desejo para o futuro ou algo que a pessoa gostaria que a cidade soubesse.' },
   { name: 'Pessoa 05', role: 'Função na associação · a confirmar', quote: 'Uma fala sobre o trabalho coletivo antes de 2025 e o que a associação quer construir.' },
-] as const;
+];
 
-/** Dados ambientais: o valor é sempre "XX" (renderizado como pendente). Cada um exige valor, fonte e ano antes de ser exibido. */
-export const awarenessStats = [
-  { suffix: ' milhões', text: 'de toneladas de resíduos sólidos urbanos são geradas por ano no Brasil.' },
-  { suffix: '%', text: 'desse volume tem potencial para reciclagem.' },
-  { suffix: '%', text: 'é de fato recuperado pela reciclagem.' },
-] as const;
+/** Indicadores de impacto (pendente): SEM valores. Cada um aparece como "XX" até haver número, fonte e ano. */
+const pendingIndicators: readonly Indicator[] = [
+  { label: 'catadoras e catadores associados' },
+  { label: 'famílias apoiadas' },
+  { label: 'toneladas encaminhadas por ano' },
+  { label: 'pontos de coleta atendidos' },
+];
 
 /** Texto do guia de descarte, compartilhado pela versão estática e pela cena animada. */
 export const guide = {
@@ -130,6 +156,7 @@ export const actions = [
 /**
  * Pontos de coleta. A estrutura aceita vários; todos os valores abaixo são placeholders.
  * `mapUrl` só deve ser preenchido com o endereço real confirmado (não use um local inventado).
+ * `image`: foto local do ponto (src/assets, 4:3). Sem ela, o cartão mostra um placeholder.
  */
 export interface CollectionPoint {
   id: string;
@@ -138,9 +165,13 @@ export interface CollectionPoint {
   hours: string;
   materials: readonly string[];
   mapUrl?: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
+  /** `true` = ponto FICTÍCIO de demonstração. */
+  demo?: boolean;
 }
 
-export const collectionPoints: readonly CollectionPoint[] = [
+const pendingCollectionPoints: readonly CollectionPoint[] = [
   {
     id: 'ponto-1',
     name: '[Nome do ponto de coleta]',
@@ -151,7 +182,7 @@ export const collectionPoints: readonly CollectionPoint[] = [
   },
 ];
 
-/** Quem pode pedir coleta (grandes geradores). */
+/** Públicos que podem vir a pedir coleta (grandes geradores). Exemplos: o atendimento ainda não foi confirmado. */
 export const collectionRequesters = ['Condomínios', 'Empresas', 'Eventos', 'Grandes geradores'] as const;
 
 /**
@@ -167,9 +198,9 @@ export interface Channel {
 }
 
 export const channels: readonly Channel[] = [
-  { id: 'whatsapp', label: 'WhatsApp', display: '+55 (XX) XXXXX-XXXX', href: undefined },
-  { id: 'instagram', label: 'Instagram', display: '@[perfil]', href: undefined },
-  { id: 'email', label: 'E-mail', display: '[contato@dominio]', href: undefined },
+  { id: 'whatsapp', label: 'WhatsApp', display: 'Contato a confirmar', href: undefined },
+  { id: 'instagram', label: 'Instagram', display: 'Perfil a confirmar', href: undefined },
+  { id: 'email', label: 'E-mail', display: 'Contato a confirmar', href: undefined },
 ];
 
 /** Dados institucionais: todos pendentes de confirmação oficial pela ONG. */
@@ -178,3 +209,30 @@ export const legal = {
   cnpj: '[a confirmar]',
   transparency: 'Transparência',
 } as const;
+
+/**
+ * Blocos que mudam entre o modo pendente (este arquivo) e o modo demonstração (`demo.ts`).
+ * Só `active.ts` escolhe entre os dois conjuntos; os componentes leem `active`.
+ */
+export interface ContentSet {
+  people: readonly Person[];
+  /** Nome acessível do carrossel de pessoas (lido uma única vez). */
+  peopleLabel: string;
+  collectionPoints: readonly CollectionPoint[];
+  indicators: readonly Indicator[];
+  /** Avisos exibidos junto de cada bloco. */
+  notes: { points: string; indicators: string; timeline: string };
+}
+
+/** Conteúdo exibido com `demoMode` desligado: tudo pendente de confirmação da ONG. */
+export const pendingContent: ContentSet = {
+  people: pendingPeople,
+  peopleLabel: 'Pessoas da associação',
+  collectionPoints: pendingCollectionPoints,
+  indicators: pendingIndicators,
+  notes: {
+    points: 'Pontos, endereços e materiais a confirmar',
+    indicators: 'Números a confirmar — nenhum valor foi estimado',
+    timeline: 'Linha do tempo provisória — marcos a confirmar (só a formalização em 2025 foi informada)',
+  },
+};
