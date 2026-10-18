@@ -32,7 +32,7 @@ export const awarenessStats: readonly VerifiedStat[] = [
   {
     value: '78,2',
     unit: 'milhões t/ano',
-    meaning: 'Resíduos sólidos urbanos coletados no Brasil.',
+    meaning: 'Massa total estimada de resíduos sólidos urbanos coletados no Brasil.',
     year: 2023,
     source: 'Ministério das Cidades — SINISA 2024, Resíduos Sólidos',
     sourceUrl: SINISA_RESIDUOS_2024,
@@ -42,7 +42,7 @@ export const awarenessStats: readonly VerifiedStat[] = [
     meaning:
       'Taxa de recuperação de resíduos recicláveis secos e orgânicos em relação à quantidade total coletada.',
     year: 2023,
-    source: 'Ministério do Meio Ambiente e Mudança do Clima, com base no SINISA 2024',
+    source: 'Ministério das Cidades — SINISA 2024, Resíduos Sólidos',
     sourceUrl: SINISA_RESIDUOS_2024,
   },
   {
