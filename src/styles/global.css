@@ -346,3 +346,79 @@ ol {
   border-radius: 50%;
   background: var(--color-teal-500);
 }
+
+/* ---------- Scrollytelling (melhoria progressiva) ---------- */
+
+/*
+ * Cada cena animada tem DUAS camadas no mesmo <section>:
+ *  - [data-motion-static]: a versão estática completa. É sempre a fonte semântica e o fallback.
+ *  - .motion: o palco animado (aria-hidden), invisível por padrão.
+ * O script só marca a seção com data-motion="on" DEPOIS de inicializar o GSAP com sucesso. Aí o
+ * palco aparece e a versão estática sai da vista (continua no DOM, lida por leitores de tela).
+ * Se o script falhar, nunca roda ou o modo sair do desktop/no-preference, o atributo não existe
+ * (ou é removido) e o visitante vê a sequência estática.
+ */
+.motion {
+  display: none;
+}
+
+[data-motion='on'] {
+  position: relative;
+  padding-block: 0;
+}
+
+[data-motion='on'] .motion {
+  position: relative;
+  display: block;
+  height: calc(100svh - var(--header-height));
+  min-height: 32rem;
+  overflow: hidden;
+}
+
+[data-motion='on'] > [data-motion-static] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* "Pular animação": link real para depois da área fixada. */
+.motion__skip {
+  position: absolute;
+  top: 0.75rem;
+  right: clamp(1rem, 3vw, 2.5rem);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+  padding-inline: 0.5rem;
+  color: var(--color-teal-700);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.motion.is-dark .motion__skip {
+  --color-focus: var(--color-focus-on-dark);
+  color: var(--color-on-dark-accent);
+}
+
+/* Barra de progresso da cena (transform: scaleX). */
+.motion__progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 3px;
+  background: var(--color-border);
+}
+
+.motion__progress span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-teal-500);
+  transform: scaleX(0);
+  transform-origin: left;
+}

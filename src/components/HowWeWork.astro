@@ -1,11 +1,14 @@
 ---
 /**
- * O que fazemos — versão ESTÁTICA (referência para mobile, prefers-reduced-motion e sem JS).
- * A futura animação (GSAP pin + scrub) deve melhorar este mesmo HTML, nunca substituí-lo:
- * os ganchos `data-flow-*` marcam o que será animado. Conteúdo operacional real é pendência.
+ * O que fazemos. Duas camadas no mesmo <section>:
+ *  - [data-motion-static]: versão ESTÁTICA completa, fonte semântica e fallback (mobile < 860px,
+ *    prefers-reduced-motion, sem JS ou falha do GSAP);
+ *  - <FlowMotionStage>: palco animado (pin + scrub), aria-hidden, que só aparece quando o script
+ *    marca a seção com data-motion="on". Conteúdo operacional real continua pendência.
  */
 import { flowSteps } from '../data/content';
 import FlowScene from './FlowScene.astro';
+import FlowMotionStage from './FlowMotionStage.astro';
 ---
 
 <section
@@ -14,15 +17,16 @@ import FlowScene from './FlowScene.astro';
   aria-labelledby="o-que-fazemos-titulo"
   data-scene="flow"
 >
+  <div data-motion-static>
   <div class="container">
     <p class="eyebrow">O que fazemos</p>
     <h2 id="o-que-fazemos-titulo" class="how__title">Do descarte ao recurso, em quatro etapas.</h2>
 
-    <ol class="steps" data-flow-steps>
+    <ol class="steps">
       {
         flowSteps.map((step) => (
-          <li class="step" data-flow-step={step.num}>
-            <div class="step__frame" data-flow-frame>
+          <li class="step">
+            <div class="step__frame">
               <FlowScene progress={step.progress} label={step.label} />
             </div>
             <div class="step__head">
@@ -36,13 +40,15 @@ import FlowScene from './FlowScene.astro';
     </ol>
     <span class="pending how__pending">Etapas e materiais ilustrativos — detalhes operacionais a confirmar</span>
 
-    <div class="outro" data-flow-outro>
+    <div class="outro">
       <div class="outro__ring">
         <FlowScene progress={1} label="ciclo completo: o descarte volta a ser recurso" />
       </div>
       <p class="outro__text">O que parecia descarte volta a ser recurso.</p>
     </div>
   </div>
+  </div>
+  <FlowMotionStage />
 </section>
 
 <style>

@@ -82,6 +82,22 @@ export const awarenessStats = [
   { suffix: '%', text: 'é de fato recuperado pela reciclagem.' },
 ] as const;
 
+/** Texto do guia de descarte, compartilhado pela versão estática e pela cena animada. */
+export const guide = {
+  eyebrow: 'Guia geral de descarte',
+  title: 'Separar muda o destino.',
+  lead: 'Cada tipo de resíduo tem um caminho. Separados, mais materiais voltam a ser recurso — e a triagem fica mais segura.',
+  inhouse: {
+    title: 'Na Mãos que Reciclam',
+    text: 'A lista real de materiais aceitos pela associação ainda será confirmada e informada em Como ajudar.',
+    pending: 'Lista de materiais a confirmar',
+  },
+  pending: 'Orientações gerais — validar com a associação e com a coleta local',
+} as const;
+
+/** Capítulos da cena animada de Conscientização (rótulos visuais). */
+export const awarenessChapters = ['O problema', 'Fora', 'Separar', 'Agir'] as const;
+
 /** Guia geral de descarte. Orgânicos e rejeitos NÃO são recebidos pela associação. */
 export const disposalGroups = [
   {

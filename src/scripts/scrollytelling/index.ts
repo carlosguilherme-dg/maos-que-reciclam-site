@@ -1,0 +1,49 @@
+/**
+ * Scrollytelling — ponto de entrada (leve, sem GSAP).
+ *
+ * As duas cenas (O que fazemos e Conscientização) existem primeiro como HTML estático completo.
+ * Este arquivo só decide se vale carregar o motor de animação: viewport >= 860px E
+ * prefers-reduced-motion: no-preference. Em mobile, com reduced-motion ou sem JS o GSAP nunca é
+ * baixado e o visitante fica com a sequência estática. Se o carregamento ou a inicialização
+ * falhar, o estático também continua (o palco animado só aparece depois de inicializar).
+ *
+ * O ciclo de vida depois do carregamento (resize, mudança de reduced-motion em runtime) fica com
+ * gsap.matchMedia() em ./motion.ts; aqui só observamos o caso "ainda não carregado".
+ */
+const QUERY = '(min-width: 860px) and (prefers-reduced-motion: no-preference)';
+
+const mql = window.matchMedia(QUERY);
+let requested = false;
+
+// Se o visitante já rolou/interagiu antes do GSAP carregar, não mexemos na posição dele.
+let interacted = false;
+for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown'] as const) {
+  window.addEventListener(type, () => (interacted = true), { once: true, passive: true });
+}
+
+// Carga direta com #hash em desktop: o navegador faz o próprio scroll suave até a âncora enquanto o
+// layout ainda muda (a animação liga e as fontes assentam). Durante essa janela o scroll suave
+// fica desligado para o destino ser exato; `release` o devolve ao CSS.
+const html = document.documentElement;
+const release = () => html.style.removeProperty('scroll-behavior');
+if (mql.matches && location.hash.length > 1) {
+  html.style.scrollBehavior = 'auto';
+  setTimeout(release, 4000); // rede de segurança, se o carregamento falhar
+}
+
+function load() {
+  if (requested || !mql.matches) return;
+  requested = true;
+  import('./motion')
+    .then(({ initScrollytelling }) =>
+      initScrollytelling(QUERY, { restoreHash: () => !interacted, onSettled: release }),
+    )
+    .catch((error) => {
+      requested = false; // permite nova tentativa se a condição mudar
+      release();
+      console.warn('[scrollytelling] animação indisponível; mantendo a versão estática.', error);
+    });
+}
+
+load();
+mql.addEventListener('change', load);

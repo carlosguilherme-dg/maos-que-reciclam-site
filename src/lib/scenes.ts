@@ -1,9 +1,12 @@
 /**
  * Geometria das duas cenas ilustrativas (O que fazemos e Conscientização).
  *
- * Funções puras: dado um progresso 0–1, devolvem posições/opacidades em % de uma caixa. Hoje são
- * chamadas no build para gerar os quadros estáticos (fallback de mobile, reduced-motion e sem JS).
- * Na etapa de scrollytelling a mesma função pode ser reutilizada para o quadro em cada progresso.
+ * Funções puras e determinísticas: dado um progresso 0–1, devolvem posições/opacidades em % de uma
+ * caixa. São a ÚNICA fonte de geometria das cenas, usada de duas formas:
+ *  - no build, para gerar os quadros estáticos (fallback de mobile, reduced-motion e sem JS);
+ *  - no navegador, a cada atualização do ScrollTrigger (src/scripts/scrollytelling), com
+ *    `round: false` para movimento contínuo.
+ * Com as opções padrão a saída é idêntica à dos quadros estáticos.
  *
  * As "peças" são formas genéricas: NÃO representam materiais aceitos nem processos reais da ONG.
  * Portado do protótipo aprovado (Fluxo.dc.html / Consciencia.dc.html).
@@ -17,8 +20,17 @@ const rand = (i: number, k: number) => {
   const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
-const r1 = (n: number) => Math.round(n * 10) / 10;
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const roundTenth = (n: number) => Math.round(n * 10) / 10;
+const roundHundredth = (n: number) => Math.round(n * 100) / 100;
+const identity = (n: number) => n;
+
+export interface SceneOptions {
+  /**
+   * Arredonda posições a 0,1% e opacidades a 0,01 (padrão). O arredondamento só enxuga o HTML
+   * estático; em movimento contínuo ele causaria degraus visíveis, então a animação usa `false`.
+   */
+  round?: boolean;
+}
 
 export interface Piece {
   /** Índice do tipo genérico de peça (define cor/forma no CSS). */
@@ -45,7 +57,9 @@ export interface FlowScene {
 
 const FLOW_PIECE_ROT = [0, 0, 0, 45];
 
-export function flowScene(progress: number): FlowScene {
+export function flowScene(progress: number, { round = true }: SceneOptions = {}): FlowScene {
+  const r1 = round ? roundTenth : identity;
+  const r2 = round ? roundHundredth : identity;
   const p = clamp01(progress);
   const seg = (a: number, b: number) => ease(clamp01((p - a) / (b - a)));
   const exitFade = (x: number) => 1 - clamp01((x - 82) / 8);
@@ -110,6 +124,11 @@ export function flowScene(progress: number): FlowScene {
 export interface AwarenessScene {
   /** Quanto o fundo está escuro (0 = papel, 1 = verde profundo). Só o "ponto de virada" escurece. */
   dark: number;
+  /** Linha do chão e topo dos rótulos de coluna, em % da altura da caixa. */
+  groundY: number;
+  labelY: number;
+  /** Largura-base de uma peça, em % da largura da caixa (multiplicada por um fator por tipo no CSS). */
+  pieceWidth: number;
   pieces: Piece[];
   /** Rótulos das colunas de recicláveis (as demais colunas ficam sem rótulo). */
   columns: { x: number; opacity: number; index: number }[];
@@ -121,8 +140,25 @@ export interface AwarenessScene {
 const AWARENESS_COUNTS = [10, 10, 10, 10, 9, 5];
 const AWARENESS_ROT = [0, 0, 0, 45, 0, 0];
 
-/** Versão compacta (4:3), a única usada na sequência estática. */
-export function awarenessScene(progress: number): AwarenessScene {
+/**
+ * `compact` (4:3, pilha ao centro): quadros da sequência estática.
+ * `wide` (tela cheia, pilha à direita, texto à esquerda): cena animada no desktop.
+ */
+const AWARENESS_LAYOUTS = {
+  compact: { heapX: 50, stepX: 6.4, rowH: 7.2, groundY: 80, colX: [10, 23, 36, 49, 68, 88], colDx: 2.9, itemW: 5.8, dryTop: 8.5, rowStep: 6 },
+  wide: { heapX: 67, stepX: 3.5, rowH: 6, groundY: 86, colX: [48, 55.5, 63, 70.5, 80, 89], colDx: 1.75, itemW: 3.1, dryTop: 7, rowStep: 4.6 },
+} as const;
+
+export interface AwarenessOptions extends SceneOptions {
+  layout?: keyof typeof AWARENESS_LAYOUTS;
+}
+
+export function awarenessScene(
+  progress: number,
+  { layout = 'compact', round = true }: AwarenessOptions = {},
+): AwarenessScene {
+  const r1 = round ? roundTenth : identity;
+  const r2 = round ? roundHundredth : identity;
   const p = clamp01(progress);
   const seg = (a: number, b: number) => ease(clamp01((p - a) / (b - a)));
 
@@ -133,12 +169,7 @@ export function awarenessScene(progress: number): AwarenessScene {
   const total = list.length;
   const perm = list.map((_, i) => i).sort((a, b) => rand(a, 9) - rand(b, 9));
   const caps = [12, 10, 9, 8, 6, 5, 3, 1];
-  const heapX = 50;
-  const stepX = 6.4;
-  const rowH = 7.2;
-  const groundY = 80;
-  const colX = [10, 23, 36, 49, 68, 88];
-  const colDx = 2.9;
+  const { heapX, stepX, rowH, groundY, colX, colDx, itemW, dryTop, rowStep } = AWARENESS_LAYOUTS[layout];
 
   const slots: { r: number; j: number; c: number }[] = [];
   caps.forEach((c, r) => {
@@ -172,15 +203,18 @@ export function awarenessScene(progress: number): AwarenessScene {
 
   const labelOpacity = seg(0.62, 0.7);
   const groupOpacity = seg(0.66, 0.72);
-  const rowTop = (row: number) => groundY + 2.5 + row * 6;
+  const rowTop = (row: number) => groundY + 2.5 + row * rowStep;
   const span = (a: number, b: number) => ({ left: r1(a - colDx * 2), width: r1(b - a + colDx * 4) });
 
   return {
     dark: r2(seg(0.37, 0.42) * (1 - seg(0.49, 0.54))),
+    groundY,
+    labelY: groundY + 2.5,
+    pieceWidth: itemW,
     pieces,
     columns: [0, 1, 2, 3].map((index) => ({ x: colX[index], opacity: r2(labelOpacity), index })),
     groups: [
-      { ...span(colX[0], colX[3]), top: groundY + 8.5, highlight: true, opacity: r2(groupOpacity), key: 'dry' },
+      { ...span(colX[0], colX[3]), top: groundY + dryTop, highlight: true, opacity: r2(groupOpacity), key: 'dry' },
       { ...span(colX[4], colX[4]), top: rowTop(0), highlight: false, opacity: r2(groupOpacity), key: 'organic' },
       { ...span(colX[5], colX[5]), top: rowTop(1), highlight: false, opacity: r2(groupOpacity), key: 'waste' },
     ],

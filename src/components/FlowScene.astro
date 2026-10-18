@@ -1,49 +1,66 @@
 ---
 /**
- * Quadro estático da cena "ciclo" (anel + peças genéricas) em um dado progresso 0–1.
- * Gerado no build por `flowScene` (src/lib/scenes.ts). As peças são formas ilustrativas: não
- * representam materiais aceitos nem o processo real da ONG. Na etapa de scrollytelling, cada
- * `.flow__piece` / `.flow__node` poderá ser animado em vez de re-renderizado.
+ * Cena "ciclo" (anel + peças genéricas). Dois modos, mesma geometria (src/lib/scenes.ts):
+ *  - estático (padrão): quadro único em um dado `progress`, gerado no build;
+ *  - `live`: TODOS os elementos existem no DOM (peças, nós, lotes, ponto dourado, texto final) e
+ *    o script de scrollytelling só muda transform/opacity. Não é anunciado a leitores de tela
+ *    (vive dentro de um palco aria-hidden); o quadro estático é a versão semântica.
+ * As peças são formas ilustrativas: não representam materiais aceitos nem o processo real.
  */
 import { flowScene } from '../lib/scenes';
 
 interface Props {
-  progress: number;
-  /** Descrição para tecnologia assistiva. */
-  label: string;
+  progress?: number;
+  /** Descrição para tecnologia assistiva (modo estático). */
+  label?: string;
+  live?: boolean;
 }
 
-const { progress, label } = Astro.props;
+const { progress = 0, label = '', live = false } = Astro.props;
 const scene = flowScene(progress);
+const show = (opacity: number) => live || opacity > 0.02;
 ---
 
-<div class="flow" role="img" aria-label={`Ilustração do ciclo — ${label}`} style={`--deg:${scene.deg}deg`}>
+<div
+  class:list={['flow', { 'flow--live': live }]}
+  role={live ? undefined : 'img'}
+  aria-label={live ? undefined : `Ilustração do ciclo — ${label}`}
+  style={`--deg:${scene.deg}deg`}
+  data-flow-scene={live ? '' : undefined}
+>
   <div class="flow__track"></div>
   <div class="flow__ring"></div>
   {
-    scene.travelerVisible && (
-      <div class="flow__traveler">
+    (live || scene.travelerVisible) && (
+      <div class="flow__traveler" data-flow-traveler={live ? '' : undefined}>
         <span />
       </div>
     )
   }
   {
     scene.nodes.map((node) => (
-      <div class={`flow__node flow__node--${node.state}`} style={`--x:${node.x}%;--y:${node.y}%`}>
+      <div
+        class={`flow__node flow__node--${node.state}`}
+        style={`--x:${node.x}%;--y:${node.y}%`}
+        data-flow-node={live ? '' : undefined}
+      >
         {node.num}
       </div>
     ))
   }
   {
-    scene.bagOpacity > 0.02 && (
-      <div class="flow__bag" style={`--o:${scene.bagOpacity}`}>
+    show(scene.bagOpacity) && (
+      <div class="flow__bag" style={`--o:${scene.bagOpacity}`} data-flow-bag={live ? '' : undefined}>
         <span>misturado</span>
       </div>
     )
   }
   {
     scene.bales.map(
-      (bale) => bale.opacity > 0.02 && <div class="flow__bale" style={`--x:${bale.x}%;--o:${bale.opacity}`} />,
+      (bale) =>
+        show(bale.opacity) && (
+          <div class="flow__bale" style={`--x:${bale.x}%;--o:${bale.opacity}`} data-flow-bale={live ? '' : undefined} />
+        ),
     )
   }
   {
@@ -51,12 +68,13 @@ const scene = flowScene(progress);
       <div
         class={`flow__piece flow__piece--${piece.kind}`}
         style={`--x:${piece.x}%;--y:${piece.y}%;--r:${piece.rot}deg;--o:${piece.opacity}`}
+        data-flow-piece={live ? '' : undefined}
       />
     ))
   }
   {
-    scene.endOpacity > 0.02 && (
-      <div class="flow__end" style={`--o:${scene.endOpacity}`}>
+    show(scene.endOpacity) && (
+      <div class="flow__end" style={`--o:${scene.endOpacity}`} data-flow-end={live ? '' : undefined}>
         <span>de volta à cadeia produtiva</span>
         <strong>recurso</strong>
       </div>
@@ -242,5 +260,32 @@ const scene = flowScene(progress);
     font-weight: var(--weight-display);
     letter-spacing: -0.02em;
     line-height: 1;
+  }
+
+  /*
+   * Modo live: GSAP é dono do transform de peças e lotes (x/y em px, rotação) e de opacity; o
+   * left/top/transform do CSS estático viram só ponto de origem. Nada disso dispara layout.
+   */
+  .flow--live .flow__piece,
+  .flow--live .flow__bale {
+    left: 0;
+    transform: none;
+    will-change: transform, opacity;
+  }
+
+  .flow--live .flow__piece {
+    top: 0;
+  }
+
+  .flow--live .flow__bag,
+  .flow--live .flow__end {
+    will-change: opacity;
+  }
+
+  .flow--live .flow__node {
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
   }
 </style>

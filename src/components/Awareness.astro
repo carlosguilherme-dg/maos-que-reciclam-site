@@ -1,13 +1,17 @@
 ---
 /**
- * Conscientização — versão ESTÁTICA (referência para mobile, prefers-reduced-motion e sem JS).
- * Quatro movimentos: A problema · B "Fora é apenas outro lugar." · C guia geral de descarte ·
- * D ações. A futura animação (GSAP pin + scrub) deve melhorar este HTML, nunca substituí-lo;
- * `data-awareness-step` marca cada movimento. NENHUM dado ambiental real foi incluído: todo
- * número é "XX" até haver valor, fonte e ano.
+ * Conscientização. Três partes no mesmo <section>:
+ *  - [data-motion-static]: movimentos A problema · B "Fora é apenas outro lugar." · C guia geral
+ *    de descarte, em versão ESTÁTICA. É a fonte semântica e o fallback (mobile < 860px,
+ *    prefers-reduced-motion, sem JS ou falha do GSAP);
+ *  - <AwarenessMotionStage>: palco animado (pin + scrub), aria-hidden, só visível quando o script
+ *    marca a seção com data-motion="on";
+ *  - D "O que você pode fazer hoje": HTML normal em TODOS os modos, depois da área fixada.
+ * NENHUM dado ambiental real foi incluído: todo número é "XX" até haver valor, fonte e ano.
  */
-import { actions, awarenessStats, disposalGroups } from '../data/content';
+import { actions, awarenessStats, disposalGroups, guide } from '../data/content';
 import AwarenessScene from './AwarenessScene.astro';
+import AwarenessMotionStage from './AwarenessMotionStage.astro';
 ---
 
 <section
@@ -16,46 +20,46 @@ import AwarenessScene from './AwarenessScene.astro';
   aria-labelledby="conscientizacao-titulo"
   data-scene="awareness"
 >
-  <!-- A) O problema -->
-  <div class="container problem" data-awareness-step="problema">
-    <div class="problem__lead">
-      <p class="eyebrow">Conscientização</p>
-      <h2 id="conscientizacao-titulo">Tudo o que jogamos fora vai para algum lugar.</h2>
+  <div data-motion-static>
+    <!-- A) O problema -->
+    <div class="container problem" data-awareness-step="problema">
+      <div class="problem__lead">
+        <p class="eyebrow">Conscientização</p>
+        <h2 id="conscientizacao-titulo">Tudo o que jogamos fora vai para algum lugar.</h2>
+      </div>
+      <div class="problem__scene">
+        <AwarenessScene progress={0.36} label="Resíduos se acumulando em uma pilha" />
+      </div>
+      <div class="problem__data">
+        <dl class="stats">
+          {
+            awarenessStats.map((stat) => (
+              <div class="stat">
+                <dt>
+                  <span class="pending-value" role="img" aria-label="valor a confirmar">
+                    XX
+                  </span>
+                  {stat.suffix}
+                </dt>
+                <dd>{stat.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <span class="pending">Dados oficiais · fonte e ano a confirmar</span>
+      </div>
     </div>
-    <div class="problem__scene">
-      <AwarenessScene progress={0.36} label="Resíduos se acumulando em uma pilha" />
-    </div>
-    <div class="problem__data">
-      <dl class="stats">
-        {
-          awarenessStats.map((stat) => (
-            <div class="stat">
-              <dt>
-                <span class="pending-value" role="img" aria-label="valor a confirmar">
-                  XX
-                </span>
-                {stat.suffix}
-              </dt>
-              <dd>{stat.text}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <span class="pending">Dados oficiais · fonte e ano a confirmar</span>
-    </div>
-  </div>
 
-  <!-- B) Fora é apenas outro lugar. Único momento escuro da página. -->
-  <div class="turn on-dark" data-awareness-step="fora">
-    <p class="turn__text">Fora é apenas outro lugar.</p>
-    <div class="turn__scene">
-      <AwarenessScene progress={0.45} label="Pilha de resíduos misturados" />
+    <!-- B) Fora é apenas outro lugar. Único momento escuro da página. -->
+    <div class="turn on-dark" data-awareness-step="fora">
+      <p class="turn__text">Fora é apenas outro lugar.</p>
+      <div class="turn__scene">
+        <AwarenessScene progress={0.45} label="Pilha de resíduos misturados" />
+      </div>
     </div>
-  </div>
 
-  <div class="container">
     <!-- C) Guia geral de descarte -->
-    <div class="guide" data-awareness-step="guia">
+    <div class="container guide" data-awareness-step="guia">
       <div class="guide__scene">
         <AwarenessScene
           progress={0.8}
@@ -63,12 +67,9 @@ import AwarenessScene from './AwarenessScene.astro';
         />
       </div>
       <div class="guide__text">
-        <p class="eyebrow">Guia geral de descarte</p>
-        <h3>Separar muda o destino.</h3>
-        <p class="lead">
-          Cada tipo de resíduo tem um caminho. Separados, mais materiais voltam a ser recurso — e a
-          triagem fica mais segura.
-        </p>
+        <p class="eyebrow">{guide.eyebrow}</p>
+        <h3>{guide.title}</h3>
+        <p class="lead">{guide.lead}</p>
         <dl class="groups">
           {
             disposalGroups.map((group) => (
@@ -88,35 +89,34 @@ import AwarenessScene from './AwarenessScene.astro';
         <div class="inhouse">
           <span class="inhouse__icon" aria-hidden="true"><span></span></span>
           <div class="inhouse__body">
-            <strong>Na Mãos que Reciclam</strong>
-            <p>
-              A lista real de materiais aceitos pela associação ainda será confirmada e informada
-              em Como ajudar.
-            </p>
-            <span class="pending">Lista de materiais a confirmar</span>
+            <strong>{guide.inhouse.title}</strong>
+            <p>{guide.inhouse.text}</p>
+            <span class="pending">{guide.inhouse.pending}</span>
           </div>
         </div>
-        <span class="pending">Orientações gerais — validar com a associação e com a coleta local</span>
+        <span class="pending">{guide.pending}</span>
       </div>
     </div>
+  </div>
 
-    <!-- D) Ações práticas -->
-    <div class="act" data-awareness-step="acoes">
-      <h3>O que você pode fazer hoje</h3>
-      <ol class="act__list">
-        {
-          actions.map((action, i) => (
-            <li class="action">
-              <span class="action__num">{i + 1}</span>
-              <p>
-                <strong>{action.title}</strong> {action.text}
-              </p>
-            </li>
-          ))
-        }
-      </ol>
-      <a class="button" href="#como-ajudar">Onde entregar meus recicláveis <span aria-hidden="true">→</span></a>
-    </div>
+  <AwarenessMotionStage />
+
+  <!-- D) Ações práticas: HTML normal em todos os modos (nunca só dentro da cena animada). -->
+  <div class="container act" data-awareness-step="acoes">
+    <h3 id="acoes-titulo">O que você pode fazer hoje</h3>
+    <ol class="act__list">
+      {
+        actions.map((action, i) => (
+          <li class="action">
+            <span class="action__num">{i + 1}</span>
+            <p>
+              <strong>{action.title}</strong> {action.text}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="button" href="#como-ajudar">Onde entregar meus recicláveis <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -338,6 +338,19 @@ import AwarenessScene from './AwarenessScene.astro';
     justify-items: start;
     gap: 1.5rem;
     margin-top: var(--space-section);
+  }
+
+  /* Depois do pin, o bloco entra logo abaixo do palco; a âncora do "Pular animação" cai aqui. */
+  .awareness[data-motion='on'] {
+    padding-bottom: var(--space-section);
+  }
+
+  .awareness[data-motion='on'] .act {
+    margin-top: var(--space-block);
+  }
+
+  #acoes-titulo {
+    scroll-margin-top: 1.5rem;
   }
 
   .act h3 {

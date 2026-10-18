@@ -7,12 +7,12 @@ Site institucional single-page, sem login, da ONG **Mãos que Reciclam** (associ
 
 ## Arquitetura técnica
 - Astro (site **estático**, sem SSR), TypeScript `strict`, npm, CSS puro com custom properties.
-- GSAP + ScrollTrigger: dependência prevista para as duas seções de scrollytelling (instalada, ainda não importada: não entra no bundle).
-- JS cliente somente onde houver necessidade real (hoje: menu compacto + scroll-spy em `SiteHeader`, carrossel em `Catadores`; JS nativo, sem biblioteca). Sem framework de UI (React/Vue/Svelte).
+- GSAP + ScrollTrigger: usados somente nas duas seções de scrollytelling, carregados sob demanda (ver "Princípios de motion").
+- JS cliente somente onde houver necessidade real (hoje: menu compacto + scroll-spy em `SiteHeader`, carrossel em `Catadores`, scrollytelling em `src/scripts/scrollytelling/`; menu e carrossel em JS nativo, sem biblioteca). Sem framework de UI (React/Vue/Svelte).
 - Node >= 22.22.0 (exigência do Astro 7).
 - `src/data/site.ts`: fonte única da lista/ordem de seções e dados do site. `src/data/content.ts`: conteúdo estrutural e mocks (timeline, etapas, pessoas mock, pontos de coleta, canais). Canal/ponto sem `href`/`mapUrl` renderiza como pendente (sem link); preencher o dado o transforma em link real.
 - `src/styles/tokens.css`: design tokens (paleta aprovada). `src/styles/global.css`: base e utilitários (`.container`, `.section`, `.eyebrow`, `.button`, `.pending`, `.pending-value`, `.placeholder`).
-- Uma seção = um componente em `src/components/` (CSS escopado no próprio arquivo); `src/pages/index.astro` só os compõe. `Lockup` (provisório) e `Placeholder` são compartilhados. `src/lib/scenes.ts`: geometria pura das duas cenas ilustrativas (gera os quadros estáticos no build; reaproveitável pelo GSAP).
+- Uma seção = um componente em `src/components/` (CSS escopado no próprio arquivo); `src/pages/index.astro` só os compõe. `Lockup` (provisório) e `Placeholder` são compartilhados. `src/lib/scenes.ts`: geometria pura e determinística das duas cenas (única fonte: gera os quadros estáticos no build e alimenta a animação no navegador).
 
 ## Estrutura da página
 Ordem e âncoras fixas: `#inicio`, `#quem-somos`, `#o-que-fazemos`, `#catadores`, `#conscientizacao`, `#como-ajudar`, `#contato`, mais footer institucional. Header fixo: menu completo (7 links + CTA "Quero ajudar" → `#como-ajudar`) a partir de **1280px**; abaixo, lockup + CTA + botão Menu (`<dialog>` modal). Seção ativa via IntersectionObserver (`aria-current`). Layout de duas colunas a partir de 860px. Bloco de vídeo institucional entre Quem somos e O que fazemos (hoje só visual: sem iframe nem script de terceiros; o player entra sob demanda, após clique).
@@ -24,15 +24,19 @@ Ordem e âncoras fixas: `#inicio`, `#quem-somos`, `#o-que-fazemos`, `#catadores`
 - Evitar estética genérica de "site ecológico verde com folhas". Não vetorizar nem redesenhar a logo: o `Lockup` é provisório e deve ser substituído pelo SVG oficial. A palavra "Brasil" da imagem de referência da marca não faz parte do nome público.
 
 ## Princípios de motion
-- Só duas áreas com animação avançada: **O que fazemos** e **Conscientização** (GSAP + ScrollTrigger, pinned + scrub, reversível).
+- Só duas áreas com animação avançada: **O que fazemos** (~4 telas de scroll) e **Conscientização** (~6 telas), GSAP + ScrollTrigger, pinned + scrub, reversíveis.
 - Resto do site: motion discreto, sem competir com essas duas.
 - `prefers-reduced-motion` respeitado desde a fundação (tokens zeram durações; smooth scroll só em `no-preference`; carrossel nunca inicia autoplay).
-- **As duas cenas já existem em versão estática** (`HowWeWork`, `Awareness`): ela é o fallback obrigatório (mobile, reduced-motion, sem JS) e a base semântica do GSAP, que deve apenas melhorá-la (ganchos `data-scene`, `data-flow-*`, `data-awareness-step`). Conteúdo nunca depende do GSAP. Ver `docs/motion-design-spec.md`.
+- **Modo animado = viewport >= 860px + `prefers-reduced-motion: no-preference` + JS funcional.** Em qualquer outro caso (mobile, reduced-motion, sem JS, falha ao carregar/inicializar o GSAP) vale a **versão estática**, que é o fallback obrigatório e a fonte semântica. Conteúdo nunca depende do GSAP.
+- Arquitetura em camadas (cada seção): `[data-motion-static]` (HTML estático completo, sempre no DOM) + palco `.motion` (`FlowMotionStage`, `AwarenessMotionStage`; `aria-hidden`, sem texto novo, invisível por padrão). O script só marca a seção com `data-motion="on"` depois de inicializar; aí o palco aparece e a camada estática sai da vista (continua lida por leitores de tela). "O que você pode fazer hoje" (Conscientização) é HTML normal em todos os modos.
+- Carregamento: `src/scripts/scrollytelling/index.ts` (leve) só faz `import()` dinâmico do motor (`motion.ts`, com GSAP + ScrollTrigger) quando o modo animado se aplica; em mobile/reduced o GSAP nem é baixado. Lifecycle e cleanup por `gsap.matchMedia()` (resize pelos 860px e mudança de reduced-motion em runtime): mata triggers, remove pin-spacers, limpa estilos inline e devolve o estático.
+- Cada cena: ScrollTrigger → proxy de progresso 0–1 → `flowScene()`/`awarenessScene()` (`src/lib/scenes.ts`, `round: false`) → `transform`/`opacity` em elementos que já existem (`FlowScene`/`AwarenessScene` com `live`). Nada de montar/desmontar DOM nem ler layout por frame.
+- Cada palco tem o link "Pular animação" (âncora real para depois do pin). Ao ligar/desligar a animação o scroll é compensado (`keepAnchored`); em carga com `#hash` o destino é reaplicado.
 
 ## Acessibilidade e performance
 - HTML semântico; uma `h1`; cada `section` com `aria-labelledby`; skip link; foco visível; tudo operável por teclado.
 - Imagens com `alt` significativo; contraste adequado; nada que dependa só de cor.
-- Sem dados/fontes/scripts de terceiros em runtime (fontes de sistema por ora). Vídeo/YouTube só sob demanda. JS mínimo, imagens otimizadas, sem layout shift.
+- Sem dados/fontes/scripts de terceiros em runtime (Bricolage Grotesque é hospedada localmente). Vídeo/YouTube só sob demanda. JS mínimo, imagens otimizadas, sem layout shift.
 
 ## Não adicionar sem decisão explícita
 Backend, banco de dados, autenticação, CMS, formulário persistente, meios de pagamento, SSR, framework de UI, analytics, GitHub Actions/CI, deploy/Cloudflare/domínio, novas dependências sem necessidade concreta, abstrações prematuras. Não abrir PR sem pedido do usuário; não commitar em `main`.

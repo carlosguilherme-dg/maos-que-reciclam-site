@@ -1,31 +1,43 @@
 ---
 /**
- * Quadro estático (4:3) da cena de Conscientização em um dado progresso 0–1: pilha de resíduos
- * e, depois, reorganização por tipo. Gerado no build por `awarenessScene` (src/lib/scenes.ts).
+ * Cena de Conscientização (pilha de resíduos → reorganização por tipo). Dois modos, mesma
+ * geometria (src/lib/scenes.ts):
+ *  - estático (padrão): quadro 4:3 em um dado `progress`, gerado no build;
+ *  - `live`: tela cheia (layout `wide`), todos os elementos no DOM; o script de scrollytelling só
+ *    muda transform/opacity. Vive dentro de um palco aria-hidden: o HTML estático é a semântica.
  * Peças e rótulos de coluna são ilustrativos; a orientação de descarte vive no HTML ao redor.
  */
 import { awarenessScene } from '../lib/scenes';
 
 interface Props {
-  progress: number;
-  /** Descrição para tecnologia assistiva. */
-  label: string;
+  progress?: number;
+  /** Descrição para tecnologia assistiva (modo estático). */
+  label?: string;
+  live?: boolean;
 }
 
 const COLUMN_LABELS = ['Papel', 'Plástico', 'Metal', 'Vidro'];
 const GROUP_LABELS = { dry: 'Recicláveis', organic: 'Orgânicos', waste: 'Rejeito' } as const;
 
-const { progress, label } = Astro.props;
-const scene = awarenessScene(progress);
+const { progress = 0, label = '', live = false } = Astro.props;
+const scene = awarenessScene(progress, { layout: live ? 'wide' : 'compact' });
+const show = (opacity: number) => live || opacity > 0.02;
+const vars = `--d:${scene.dark};--ground:${scene.groundY}%;--label-y:${scene.labelY}%;--iw:${scene.pieceWidth}`;
 ---
 
-<div class="scene" role="img" aria-label={label} style={`--d:${scene.dark}`}>
+<div
+  class:list={['scene', { 'scene--live': live }]}
+  role={live ? undefined : 'img'}
+  aria-label={live ? undefined : label}
+  style={vars}
+  data-awareness-scene={live ? '' : undefined}
+>
   <div class="scene__ground"></div>
   {
     scene.columns.map(
       (col) =>
-        col.opacity > 0.02 && (
-          <span class="scene__col" style={`--x:${col.x}%;--o:${col.opacity}`}>
+        show(col.opacity) && (
+          <span class="scene__col" style={`--x:${col.x}%;--o:${col.opacity}`} data-awareness-col={live ? '' : undefined}>
             {COLUMN_LABELS[col.index]}
           </span>
         ),
@@ -34,10 +46,11 @@ const scene = awarenessScene(progress);
   {
     scene.groups.map(
       (group) =>
-        group.opacity > 0.02 && (
+        show(group.opacity) && (
           <div
             class:list={['scene__group', { 'scene__group--hi': group.highlight }]}
             style={`--left:${group.left}%;--w:${group.width}%;--top:${group.top}%;--o:${group.opacity}`}
+            data-awareness-group={live ? '' : undefined}
           >
             <span class="scene__rule" />
             <span>{GROUP_LABELS[group.key]}</span>
@@ -50,6 +63,7 @@ const scene = awarenessScene(progress);
       <div
         class={`scene__piece scene__piece--${piece.kind}`}
         style={`--x:${piece.x}%;--y:${piece.y}%;--r:${piece.rot}deg;--o:${piece.opacity}`}
+        data-awareness-piece={live ? '' : undefined}
       />
     ))
   }
@@ -69,7 +83,7 @@ const scene = awarenessScene(progress);
 
   .scene__ground {
     position: absolute;
-    inset: 80% 0 auto;
+    inset: var(--ground) 0 auto;
     height: 1.5px;
     background: color-mix(in srgb, var(--color-teal-700) calc(var(--d) * 100%), var(--color-border-strong));
   }
@@ -84,7 +98,7 @@ const scene = awarenessScene(progress);
   }
 
   .scene__col {
-    top: 82.5%;
+    top: var(--label-y);
     left: var(--x);
     color: var(--ink);
     transform: translateX(-50%);
@@ -128,7 +142,7 @@ const scene = awarenessScene(progress);
     position: absolute;
     left: var(--x);
     top: var(--y);
-    width: var(--w, 5.8%);
+    width: calc(var(--iw) * var(--k, 1) * 1%);
     aspect-ratio: var(--ar, 1);
     border-radius: var(--br, 0);
     background: var(--bg);
@@ -153,7 +167,7 @@ const scene = awarenessScene(progress);
   .scene__piece--2 {
     --bg: var(--illus-metal);
     --line: var(--illus-metal-line);
-    --w: 7.25%;
+    --k: 1.25;
     --ar: 16 / 9;
     --br: 4px;
   }
@@ -161,7 +175,7 @@ const scene = awarenessScene(progress);
   .scene__piece--3 {
     --bg: var(--illus-glass);
     --line: var(--illus-glass-line);
-    --w: 4.9%;
+    --k: 0.85;
     --br: 2px;
   }
 
@@ -176,5 +190,42 @@ const scene = awarenessScene(progress);
     --line: var(--illus-waste-line);
     --ar: 4 / 3;
     --br: 2px;
+  }
+
+  /*
+   * Modo live: preenche o palco (fundo transparente: o escurecimento é uma camada à parte, só
+   * opacity). O script move as peças por transform e alterna `.is-dark` uma única vez no
+   * "ponto de virada" (tinta clara sobre o verde profundo).
+   */
+  .scene--live {
+    --ink: var(--color-green-900);
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    background: transparent;
+  }
+
+  .scene--live.is-dark {
+    --ink: var(--color-white);
+  }
+
+  .scene--live .scene__ground {
+    background: var(--color-border-strong);
+  }
+
+  .scene--live.is-dark .scene__ground {
+    background: var(--color-teal-700);
+  }
+
+  .scene--live .scene__col,
+  .scene--live .scene__group {
+    opacity: 0;
+  }
+
+  .scene--live .scene__piece {
+    left: 0;
+    top: 0;
+    transform: none;
+    will-change: transform, opacity;
   }
 </style>
