@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<!--
+  Esqueleto da página única. Cada <section> é um placeholder estrutural: o texto abaixo descreve
+  a função da seção e NÃO é o conteúdo final. Ver docs/product-spec.md e docs/motion-design-spec.md.
+-->
+<BaseLayout>
+  <section id="inicio" class="section" aria-labelledby="inicio-titulo">
+    <div class="container">
+      <h1 id="inicio-titulo">Mãos que Reciclam</h1>
+      <p>Associação de catadores e recicladores de Uberlândia, Minas Gerais.</p>
+      <p>
+        <a class="button button--primary" href="#o-que-fazemos">Conheça nosso trabalho</a>
+        <a class="button" href="#como-ajudar">Quero ajudar</a>
+      </p>
+      <p class="pending">
+        Mensagem de impacto e fotografia humana real do hero a definir; sem imagem provisória.
+      </p>
+    </div>
+  </section>
+
+  <section id="quem-somos" class="section" aria-labelledby="quem-somos-titulo">
+    <div class="container">
+      <p class="section__eyebrow">Quem somos</p>
+      <h2 id="quem-somos-titulo">A história por trás do trabalho</h2>
+      <p>
+        História breve, propósito, linha do tempo e indicadores de impacto. Espaço reservado para
+        um vídeo institucional com pré-visualização e carregamento sob demanda (YouTube).
+      </p>
+      <p class="pending">
+        História, datas da linha do tempo, números de impacto e vídeo dependem da ONG. A
+        formalização em 2025 é o único marco confirmado.
+      </p>
+    </div>
+  </section>
+
+  <section id="o-que-fazemos" class="section" aria-labelledby="o-que-fazemos-titulo">
+    <div class="container">
+      <p class="section__eyebrow">O que fazemos</p>
+      <h2 id="o-que-fazemos-titulo">Do material descartado à destinação adequada</h2>
+      <p>Etapas previstas: coleta, triagem e separação, preparação e organização, destinação.</p>
+      <p class="pending">
+        Aqui entrará o primeiro scrollytelling (GSAP + ScrollTrigger). Detalhes operacionais reais
+        precisam ser confirmados pela ONG.
+      </p>
+    </div>
+  </section>
+
+  <section id="catadores" class="section" aria-labelledby="catadores-titulo">
+    <div class="container">
+      <p class="section__eyebrow">Catadores</p>
+      <h2 id="catadores-titulo">Pessoas, não resíduos</h2>
+      <p>Carrossel futuro com foto, nome e breve história de cada catador.</p>
+      <p class="pending">
+        Sem nomes, fotos ou histórias reais até haver autorização e material definitivo.
+      </p>
+    </div>
+  </section>
+
+  <section id="conscientizacao" class="section" aria-labelledby="conscientizacao-titulo">
+    <div class="container">
+      <p class="section__eyebrow">Conscientização</p>
+      <h2 id="conscientizacao-titulo">Jogar fora não é fazer desaparecer</h2>
+      <p>
+        Segundo scrollytelling: dados ambientais brasileiros, separação correta dos materiais e
+        ações práticas.
+      </p>
+      <p class="pending">
+        Dados exigem fonte e ano explícitos antes de serem exibidos; nenhum número foi incluído.
+      </p>
+    </div>
+  </section>
+
+  <section id="como-ajudar" class="section" aria-labelledby="como-ajudar-titulo">
+    <div class="container">
+      <p class="section__eyebrow">Como ajudar</p>
+      <h2 id="como-ajudar-titulo">Quatro caminhos para participar</h2>
+      <ul>
+        <li>Entregar recicláveis / pontos de coleta</li>
+        <li>Solicitar coleta</li>
+        <li>Parceria</li>
+        <li>Doação via PIX</li>
+      </ul>
+      <p class="pending">
+        Pontos de coleta, materiais aceitos, regras de coleta, parceiros e chave PIX não foram
+        confirmados. Nenhum meio de pagamento é integrado.
+      </p>
+    </div>
+  </section>
+
+  <section id="contato" class="section" aria-labelledby="contato-titulo">
+    <div class="container">
+      <p class="section__eyebrow">Contato</p>
+      <h2 id="contato-titulo">Fale com a gente</h2>
+      <p>Canais previstos: WhatsApp, Instagram e, eventualmente, e-mail.</p>
+      <p class="pending">
+        Número de WhatsApp, perfil do Instagram e e-mail aguardam confirmação da ONG.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

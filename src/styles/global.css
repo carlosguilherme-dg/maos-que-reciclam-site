@@ -1,0 +1,137 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: var(--header-height);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Smooth scroll só para quem não pediu redução de movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--leading-tight);
+  color: var(--color-green-900);
+  margin: 0 0 var(--space-3);
+}
+
+h1 {
+  font-size: var(--text-hero);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+  max-width: 65ch;
+}
+
+a {
+  color: var(--color-link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--content-width));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-section);
+  scroll-margin-top: var(--header-height);
+}
+
+.section:nth-of-type(even) {
+  background: var(--color-surface);
+}
+
+.section__eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-teal-500);
+  margin: 0 0 var(--space-2);
+}
+
+/* Conteúdo ainda não confirmado pela ONG / mock — sempre visível como tal. */
+.pending {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px dashed var(--color-gold-500);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-gold-500) 10%, transparent);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.pending::before {
+  content: 'Conteúdo pendente · ';
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid var(--color-green-900);
+  color: var(--color-green-900);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.button--primary {
+  background: var(--color-gold-500);
+  border-color: var(--color-gold-500);
+  color: var(--color-green-900);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-green-900);
+  color: #fff;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}

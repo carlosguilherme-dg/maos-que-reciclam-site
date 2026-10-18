@@ -1,0 +1,29 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <p><strong>{site.name}</strong> · Uberlândia, Minas Gerais</p>
+    <p>Associação formalizada em 2025.</p>
+    <p class="pending">
+      Razão social, CNPJ, endereço, informações jurídicas e área de transparência (prestação de
+      contas) ainda não foram fornecidos pela ONG.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-5);
+    background: var(--color-green-900);
+    color: #fff;
+    font-size: var(--text-sm);
+  }
+
+  /* O aviso de pendência mantém contraste próprio sobre o fundo escuro. */
+  .site-footer .pending {
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+  }
+</style>
