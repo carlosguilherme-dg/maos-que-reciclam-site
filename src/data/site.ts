@@ -1,3 +1,5 @@
+import { institution } from './verified';
+
 /** Ordem e âncoras das seções da página. Fonte única para header, menu, footer e scroll-spy. */
 export const sections = [
   { id: 'inicio', label: 'Início' },
@@ -24,7 +26,7 @@ export const demoMode = true;
 export const demoBadgeLabel = 'Protótipo · conteúdo demonstrativo';
 
 export const site = {
-  name: 'Mãos que Reciclam',
+  name: institution.publicName,
   description:
     'ONG de catadores e recicladores de Uberlândia (MG): reciclagem, valorização profissional e conscientização.',
   locale: 'pt-BR',
