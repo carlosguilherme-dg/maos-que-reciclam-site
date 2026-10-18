@@ -24,6 +24,8 @@ const { title = site.name, description = site.description } = Astro.props;
     <!-- REMOVER no lançamento: o conteúdo ainda é provisório e não deve ser indexado. -->
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
+    <!-- Símbolo oficial (src/pages/favicon.svg.ts serve o master de src/assets/brand/symbol.svg). -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Fonte própria (sem terceiros), pré-carregada para evitar troca visível de fonte. -->
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <!-- Sem JS o botão "Menu" não funcionaria: o rodapé repete a navegação. -->

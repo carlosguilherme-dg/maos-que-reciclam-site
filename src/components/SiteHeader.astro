@@ -116,14 +116,23 @@ import Lockup from './Lockup.astro';
     margin-left: auto;
   }
 
+  .site-header__actions {
+    flex: none;
+  }
+
   .site-header__cta {
     min-height: var(--touch-target);
     padding-inline: 1rem;
     font-size: var(--text-sm);
+    white-space: nowrap;
   }
 
-  /* Telas muito estreitas: o CTA vive no menu e no hero; o header mantém só lockup + Menu. */
-  @media (max-width: 399px) {
+  /*
+   * Lockup (122,5px) + CTA (129,1px) + Menu (97,2px) + gaps e margens só cabem em uma linha a partir
+   * de ~413px (medido). Abaixo disso o CTA vive no menu e no hero; o header mantém lockup + Menu.
+   * Se o lockup, o texto ou o padding do CTA mudarem, remeça este ponto.
+   */
+  @media (width < 414px) {
     .site-header__cta {
       display: none;
     }

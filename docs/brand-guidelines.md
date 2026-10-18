@@ -88,7 +88,7 @@ A imagem de referência (PNG gerado por IA) trazia "ONG" e "BRASIL" e uma marca 
 | `src/assets/brand/logo-primary.svg` | Logo principal (vertical) |
 | `src/assets/brand/logo-horizontal.svg` | Logo horizontal, fundo claro (header) |
 | `src/assets/brand/logo-horizontal-light.svg` | Logo horizontal, fundo escuro (menu, footer) |
-| `src/assets/brand/symbol.svg` | Símbolo isolado |
+| `src/assets/brand/symbol.svg` | Símbolo isolado. O favicon (`/favicon.svg`) é este mesmo arquivo, servido por `src/pages/favicon.svg.ts` (sem cópia nem geometria própria) |
 
 SVGs com `viewBox`, sem raster, sem fontes nem recursos externos. Editar só em editor vetorial, mantendo cores e proporções acima; nunca reexportar a partir do PNG.
 
