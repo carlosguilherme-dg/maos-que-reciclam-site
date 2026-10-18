@@ -22,7 +22,7 @@ Impacto humano inicial → história da organização → como funciona o trabal
 | `#contato` | WhatsApp, Instagram, eventualmente e-mail |
 | footer | Informações jurídicas e futura área de transparência |
 
-Header fixo no desktop com navegação para as seções; mobile compactado no futuro.
+Header fixo; menu completo a partir de 1280px e menu compacto (overlay) abaixo disso.
 
 ## Direção visual
 Ver "Princípios visuais" em `CLAUDE.md`. Tokens provisórios em `src/styles/tokens.css`.
@@ -30,5 +30,5 @@ Ver "Princípios visuais" em `CLAUDE.md`. Tokens provisórios em `src/styles/tok
 ## Regra de conteúdo
 Nenhum número, endereço, ponto de coleta, telefone, PIX, parceiro, material aceito ou detalhe operacional pode ser apresentado como definitivo sem confirmação da ONG. A lista de pendências está em `CLAUDE.md`. No código, usar a classe `.pending` para sinalizar.
 
-## Estado atual (fundação)
-Esqueleto semântico com as sete seções, header e footer. Sem design final, sem scrollytelling, sem imagens, sem integrações.
+## Estado atual
+Todas as seções implementadas visualmente (desktop e mobile) a partir do protótipo aprovado, com conteúdo estrutural/mocks marcados como pendentes. Scrollytelling de "O que fazemos" e "Conscientização" em **versão estática** (fallback obrigatório); pin/scrub GSAP ainda não implementado. Sem imagens reais, vídeo real, backend ou integrações.

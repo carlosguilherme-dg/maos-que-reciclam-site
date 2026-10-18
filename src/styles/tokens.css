@@ -1,35 +1,97 @@
 /*
- * Design tokens — PROVISÓRIOS.
- * Valores aproximados a partir da direção visual da logo; devem ser substituídos
- * por valores medidos na logo oficial. Alterar aqui, nunca valores soltos nos componentes.
+ * Design tokens — direção visual aprovada ("O ciclo tem mãos").
+ * Alterar sempre aqui, nunca valores soltos nos componentes.
+ *
+ * Breakpoints (media queries não aceitam var(), então ficam documentados aqui):
+ *   1280px  menu completo no header (abaixo: lockup + CTA + botão Menu)
+ *    860px  layout de duas colunas / header mais alto (abaixo: layout mobile)
  */
 :root {
-  /* Cores institucionais (provisórias) */
-  --color-green-900: #0b3d2e; /* verde profundo — principal */
-  --color-green-700: #14604a;
-  --color-teal-500: #1aa6a0; /* turquesa — movimento/circularidade */
-  --color-leaf-500: #5fb236; /* verde folha */
-  --color-gold-500: #e8b923; /* dourado — destaque/CTA, uso moderado */
+  /* Paleta institucional */
+  --color-green-900: #0e3e27; /* verde profundo — tinta estrutural, botões primários, faixas escuras */
+  --color-green-700: #1a6b3c; /* verde de apoio — hover */
+  --color-teal-500: #1fa99b; /* turquesa gráfico — linhas, anéis, fluxo (nunca para texto) */
+  --color-teal-700: #0b6e64; /* turquesa de texto — rótulos e links (AA sobre branco e papel) */
+  --color-gold-500: #f6be2c; /* dourado — ações humanas / CTA */
+  --color-gold-400: #f9cc55; /* dourado, hover */
+  --color-gold-100: #fdf3d0; /* dourado, fundo do bloco de doação */
+  --color-leaf-500: #6cb33f; /* verde folha — uso mínimo (ilustração) */
 
-  /* Neutros e papéis semânticos */
-  --color-bg: #ffffff;
-  --color-surface: #f5f8f6;
-  --color-text: #17211c;
-  --color-text-muted: #4a5a52;
-  --color-border: #d6e0da;
-  --color-link: var(--color-green-700);
-  --color-focus: var(--color-teal-500);
-  --color-header-bg: rgb(255 255 255 / 0.92);
+  /* Neutros */
+  --color-white: #ffffff;
+  --color-paper: #f7f5ef; /* fundo das cenas e de blocos editoriais */
+  --color-text: var(--color-green-900);
+  --color-text-muted: #3e4e47; /* texto secundário */
+  --color-text-faint: #5f6e67; /* rótulos de menor ênfase (AA sobre branco) */
+  --color-border: #e2ded3; /* divisórias */
+  --color-border-strong: #dcd8cc;
+  --color-line-dashed: #9aaba4; /* traço tracejado de itens futuros / não confirmados */
 
-  /* Tipografia (pilha de sistema: sem fontes externas por enquanto) */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --text-base: 1.0625rem;
+  /* Sobre fundo verde profundo */
+  --color-on-dark: var(--color-white);
+  --color-on-dark-muted: #cfe6e2;
+  --color-on-dark-accent: #8fd9d5;
+
+  /* Papéis semânticos */
+  --color-bg: var(--color-white);
+  --color-link: var(--color-teal-700);
+  --color-link-hover: var(--color-green-900);
+  --color-focus: var(--color-green-900);
+  --color-focus-on-dark: var(--color-gold-500);
+  --color-header-bg: rgb(255 255 255 / 0.97);
+
+  /* Conteúdo pendente / mock (sempre visível como tal) */
+  --color-pending-bg: #fff3c4;
+  --color-pending-border: #c99a00;
+  --color-pending-text: #6b4e00;
+
+  /* Placeholders de fotografia */
+  --color-hatch-a: #e9e5db;
+  --color-hatch-b: #e1dcd0;
+  --color-placeholder-text: #4f5a54;
+
+  /* Ilustração: materiais GENÉRICOS (não representam materiais aceitos nem processos reais) */
+  --illus-ring: #cfe6e2;
+  --illus-paper: #e6dcc2;
+  --illus-paper-line: #a8956a;
+  --illus-plastic: var(--color-teal-500);
+  --illus-plastic-line: var(--color-teal-700);
+  --illus-metal: #9aaba4;
+  --illus-metal-line: #5e716a;
+  --illus-glass: var(--color-leaf-500);
+  --illus-glass-line: #3f7a1e;
+  --illus-organic: #b08d57;
+  --illus-organic-line: #7a5e33;
+  --illus-waste: #5f6660;
+  --illus-waste-line: #3d433f;
+
+  /* Tipografia: Bricolage Grotesque (hospedada em src/assets/fonts), pilha de sistema como fallback */
+  --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* só rótulos de mock/pendência */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-button: 650;
+  --weight-bold: 700;
+  --weight-display: 750;
+
+  --text-base: 1.125rem;
+  --text-body-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --text-sm: 0.9375rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
-  --text-hero: clamp(2.25rem, 1.5rem + 4vw, 4.5rem);
-  --leading-body: 1.6;
-  --leading-tight: 1.15;
+  --text-xs: 0.8125rem;
+  --text-eyebrow: 0.875rem;
+  --text-display: clamp(2.5rem, 1.2rem + 5vw, 6.25rem); /* h1 do hero */
+  --text-title: clamp(2.125rem, 1.5rem + 2.6vw, 4rem); /* h2 de seção */
+  --text-subtitle: clamp(1.625rem, 1.4rem + 1vw, 2.25rem); /* h3 / pilares */
+  --text-lead: clamp(1.75rem, 1.2rem + 2.2vw, 3.375rem); /* frases de transição */
+  --text-stat: clamp(3.5rem, 2.6rem + 3.6vw, 5.5rem); /* números grandes */
+
+  --leading-body: 1.55;
+  --leading-tight: 1.05;
+  --tracking-display: -0.025em;
+  --tracking-title: -0.022em;
+  --tracking-eyebrow: 0.1em;
 
   /* Espaçamento e layout */
   --space-1: 0.25rem;
@@ -38,22 +100,35 @@
   --space-4: 1.5rem;
   --space-5: 2.5rem;
   --space-6: 4rem;
-  --space-section: clamp(4rem, 3rem + 5vw, 8rem);
-  --content-width: 72rem;
-  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+  --space-section: clamp(4.5rem, 3rem + 6vw, 10rem);
+  --space-block: clamp(3rem, 2rem + 4vw, 6rem);
+  --content-width: 75.5rem; /* 1208px úteis + gutters = 1320px */
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
   --header-height: 4rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 999px;
+  --touch-target: 2.75rem; /* 44px */
+  --button-height: 3.25rem;
 
   /* Motion */
   --duration-fast: 150ms;
   --duration-base: 300ms;
+  --duration-slow: 500ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (min-width: 860px) {
+  :root {
+    --header-height: 4.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
     --duration-base: 0ms;
+    --duration-slow: 0ms;
   }
 }

@@ -1,5 +1,14 @@
 @import './tokens.css';
 
+/* Bricolage Grotesque variável (peso + eixo óptico), hospedada localmente. Ver src/assets/fonts/README.md. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2') format('woff2');
+}
+
 *,
 *::before,
 *::after {
@@ -9,6 +18,7 @@
 html {
   scroll-padding-top: var(--header-height);
   -webkit-text-size-adjust: 100%;
+  font-optical-sizing: auto;
 }
 
 /* Smooth scroll só para quem não pediu redução de movimento. */
@@ -25,37 +35,69 @@ body {
   line-height: var(--leading-body);
   color: var(--color-text);
   background: var(--color-bg);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ---------- Tipografia ---------- */
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5 {
+  margin: 0;
+  font-weight: var(--weight-display);
   line-height: var(--leading-tight);
-  color: var(--color-green-900);
-  margin: 0 0 var(--space-3);
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: var(--text-hero);
+  font-size: var(--text-display);
+  line-height: 0.98;
+  letter-spacing: var(--tracking-display);
 }
 
 h2 {
-  font-size: var(--text-xl);
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+
+h3 {
+  font-size: var(--text-subtitle);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.015em;
 }
 
 p {
-  margin: 0 0 var(--space-3);
-  max-width: 65ch;
+  margin: 0;
+  text-wrap: pretty;
 }
 
 a {
   color: var(--color-link);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+button {
+  font: inherit;
+  color: inherit;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
+}
+
+/* Em fundos escuros, o anel de foco passa a dourado. */
+.on-dark {
+  --color-focus: var(--color-focus-on-dark);
 }
 
 img,
@@ -65,6 +107,15 @@ svg {
   height: auto;
 }
 
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Layout ---------- */
+
 .container {
   width: min(100% - 2 * var(--gutter), var(--content-width));
   margin-inline: auto;
@@ -72,66 +123,226 @@ svg {
 
 .section {
   padding-block: var(--space-section);
-  scroll-margin-top: var(--header-height);
 }
 
-.section:nth-of-type(even) {
-  background: var(--color-surface);
+.section--paper {
+  background: var(--color-paper);
 }
 
-.section__eyebrow {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-teal-500);
-  margin: 0 0 var(--space-2);
+/* Cabeçalho editorial de seção: título à esquerda, texto de apoio à direita. */
+.section-head {
+  display: grid;
+  gap: var(--space-4) clamp(2rem, 5vw, 6rem);
+  align-items: end;
 }
 
-/* Conteúdo ainda não confirmado pela ONG / mock — sempre visível como tal. */
-.pending {
-  margin-top: var(--space-4);
-  padding: var(--space-3);
-  border: 1px dashed var(--color-gold-500);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-gold-500) 10%, transparent);
-  font-size: var(--text-sm);
+@media (min-width: 860px) {
+  .section-head {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.section-head__text {
+  max-width: 30em;
   color: var(--color-text-muted);
+  font-size: var(--text-body-lg);
 }
 
-.pending::before {
-  content: 'Conteúdo pendente · ';
-  font-weight: 700;
-  color: var(--color-text);
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-teal-700);
 }
+
+.eyebrow::before {
+  content: '';
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-teal-500);
+}
+
+.on-dark .eyebrow {
+  color: var(--color-on-dark-accent);
+}
+
+.on-dark .eyebrow::before {
+  border-color: var(--color-on-dark-accent);
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-lg);
+}
+
+/* ---------- Botões ---------- */
 
 .button {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: var(--button-height);
+  padding: 0 1.5rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-green-900);
+  color: var(--color-white);
+  font-size: 1rem;
+  font-weight: var(--weight-button);
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-  border: 2px solid var(--color-green-900);
-  color: var(--color-green-900);
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
-.button--primary {
+.button:hover {
+  background: var(--color-green-700);
+  color: var(--color-white);
+}
+
+.button--cta {
   background: var(--color-gold-500);
-  border-color: var(--color-gold-500);
   color: var(--color-green-900);
+  font-weight: var(--weight-bold);
+}
+
+.button--cta:hover {
+  background: var(--color-gold-400);
+  color: var(--color-green-900);
+}
+
+.button--outline {
+  background: transparent;
+  border-color: var(--color-green-900);
+  color: var(--color-green-900);
+}
+
+.button--outline:hover {
+  background: var(--color-paper);
+  color: var(--color-green-900);
+}
+
+/* Ação cujo destino ainda não foi confirmado: nunca navega, nunca finge funcionar. */
+.button:disabled {
+  background: transparent;
+  border: 1.5px dashed var(--color-text-faint);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+/* ---------- Conteúdo pendente / mock ---------- */
+
+/* Selo de conteúdo a confirmar pela ONG. Presente em todo mock e dado provisório. */
+.pending {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  padding: 0.25rem 0.5rem;
+  border: 1px dashed var(--color-pending-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-pending-bg);
+  color: var(--color-pending-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Valor numérico ainda não informado ("XX"). Use com role="img" e aria-label="valor a confirmar". */
+.pending-value {
+  border-bottom: 3px dashed var(--color-pending-border);
+}
+
+/* Espaço reservado para fotografia real. Cabe ao contêiner definir tamanho/proporção. */
+.placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-hatch-a) 0 14px,
+    var(--color-hatch-b) 14px 28px
+  );
+}
+
+.placeholder__label {
+  position: relative;
+  z-index: 2; /* acima de arcos/ornamentos irmãos */
+  max-width: 20rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.85);
+  color: var(--color-placeholder-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- Utilidades ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: var(--space-3);
-  top: -4rem;
+  top: -5rem;
   z-index: 100;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-green-900);
-  color: #fff;
+  padding: 0.75rem 1.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold-500);
+  color: var(--color-green-900);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
 }
 
 .skip-link:focus {
   top: var(--space-3);
+}
+
+/* Lista com marcador de ciclo (ponto turquesa), usada em Como ajudar. */
+.dot-list {
+  display: grid;
+  gap: 0.625rem;
+  font-size: 1.0625rem;
+}
+
+.dot-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.dot-list li::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-teal-500);
 }

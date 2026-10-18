@@ -1,0 +1,145 @@
+---
+import { site } from '../data/site';
+import Placeholder from './Placeholder.astro';
+---
+
+<section id="inicio" class="hero" aria-labelledby="inicio-titulo">
+  <div class="hero__text">
+    <p class="eyebrow">Associação de catadores · Uberlândia — MG</p>
+    <h1 id="inicio-titulo">
+      Reciclar <span class="hero__mark">transforma</span> mais do que resíduos.
+    </h1>
+    <p class="hero__lead">
+      Valorizamos o trabalho dos catadores, damos novos caminhos aos materiais recicláveis e
+      ajudamos a construir uma Uberlândia mais sustentável.
+    </p>
+    <div class="hero__actions">
+      <a class="button" href="#o-que-fazemos">Conheça nosso trabalho <span aria-hidden="true">↓</span></a>
+      <a class="button button--cta" href={site.cta.href}>{site.cta.label}</a>
+    </div>
+  </div>
+
+  <div class="hero__photo">
+    <Placeholder
+      label="FOTO HERO"
+      hint="catadora ou catador em ação, retrato próximo, olhar para a câmera, luz natural"
+    />
+    <!-- Arco do ciclo: CSS puro, não é cópia da logo. -->
+    <div class="hero__arc" aria-hidden="true"><span></span></div>
+    <span class="pending hero__badge">Foto real a fornecer pela ONG</span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    padding-top: var(--header-height);
+  }
+
+  /* Mobile: foto compacta no topo; a primeira dobra mostra quem somos, a headline e um CTA. */
+  .hero__photo {
+    position: relative;
+    order: -1;
+    height: clamp(12.5rem, 34svh, 22.5rem);
+    overflow: hidden;
+  }
+
+  .hero__text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.125rem;
+    padding: 1.375rem var(--gutter) 3rem;
+  }
+
+  .hero__text .eyebrow {
+    margin: 0;
+  }
+
+  .hero__mark {
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold-500);
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.1em;
+  }
+
+  .hero__lead {
+    order: 2; /* no mobile os CTAs vêm antes do parágrafo */
+    max-width: 34em;
+    color: var(--color-text-muted);
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+    line-height: 1.5;
+  }
+
+  .hero__actions {
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__actions .button {
+    min-height: 3.5rem;
+    padding-inline: 1.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .hero__arc {
+    position: absolute;
+    left: -38%;
+    bottom: -62%;
+    width: 125%;
+    aspect-ratio: 1;
+    border: 3px solid transparent;
+    border-top-color: var(--color-teal-500);
+    border-right-color: var(--color-teal-500);
+    border-radius: 50%;
+    transform: rotate(8deg);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero__arc span {
+    position: absolute;
+    top: 14.6%;
+    right: 14.6%;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+    transform: translate(50%, -50%);
+  }
+
+  .hero__badge {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+  }
+
+  @media (min-width: 860px) {
+    .hero {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      min-height: max(40rem, 100svh);
+    }
+
+    .hero__photo {
+      order: 0;
+      height: auto;
+    }
+
+    .hero__text {
+      gap: 1.75rem;
+      width: 100%;
+      max-width: 45rem;
+      justify-self: end;
+      padding: 3rem clamp(2rem, 4vw, 4.5rem) 4rem var(--gutter);
+    }
+
+    .hero__lead,
+    .hero__actions {
+      order: 0;
+    }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+/**
+ * Lockup PROVISÓRIO (símbolo + nome). Não é a logo da ONG: o anel tracejado sinaliza que é um
+ * espaço reservado. Quando a ONG entregar o SVG oficial horizontal, substitua o conteúdo de
+ * `.lockup__mark` (ou o componente inteiro); header, menu e footer usam este componente.
+ * A palavra "Brasil" que aparece na imagem de referência da marca NÃO faz parte do nome público.
+ */
+import { site } from '../data/site';
+
+interface Props {
+  tone?: 'light' | 'dark';
+}
+
+const { tone = 'light' } = Astro.props;
+---
+
+<span class:list={['lockup', { 'lockup--dark': tone === 'dark' }]}>
+  <span class="lockup__mark" aria-hidden="true"></span>
+  <span class="lockup__name">{site.name}</span>
+</span>
+
+<style>
+  .lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-green-900);
+  }
+
+  .lockup__mark {
+    position: relative;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 2px dashed var(--color-teal-500);
+  }
+
+  /* Ponto dourado: a "mão" que percorre o ciclo. */
+  .lockup__mark::after {
+    content: '';
+    position: absolute;
+    top: -0.3rem;
+    left: 50%;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-left: -0.3rem;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+    box-shadow: 0 0 0 3px var(--color-white);
+  }
+
+  .lockup__name {
+    font-size: 1.125rem;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  .lockup--dark {
+    color: var(--color-on-dark);
+  }
+
+  .lockup--dark .lockup__mark {
+    border-color: var(--color-on-dark-accent);
+  }
+
+  .lockup--dark .lockup__mark::after {
+    box-shadow: 0 0 0 3px var(--color-green-900);
+  }
+</style>

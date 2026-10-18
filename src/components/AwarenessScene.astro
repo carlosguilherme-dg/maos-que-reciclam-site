@@ -1,0 +1,180 @@
+---
+/**
+ * Quadro estático (4:3) da cena de Conscientização em um dado progresso 0–1: pilha de resíduos
+ * e, depois, reorganização por tipo. Gerado no build por `awarenessScene` (src/lib/scenes.ts).
+ * Peças e rótulos de coluna são ilustrativos; a orientação de descarte vive no HTML ao redor.
+ */
+import { awarenessScene } from '../lib/scenes';
+
+interface Props {
+  progress: number;
+  /** Descrição para tecnologia assistiva. */
+  label: string;
+}
+
+const COLUMN_LABELS = ['Papel', 'Plástico', 'Metal', 'Vidro'];
+const GROUP_LABELS = { dry: 'Recicláveis', organic: 'Orgânicos', waste: 'Rejeito' } as const;
+
+const { progress, label } = Astro.props;
+const scene = awarenessScene(progress);
+---
+
+<div class="scene" role="img" aria-label={label} style={`--d:${scene.dark}`}>
+  <div class="scene__ground"></div>
+  {
+    scene.columns.map(
+      (col) =>
+        col.opacity > 0.02 && (
+          <span class="scene__col" style={`--x:${col.x}%;--o:${col.opacity}`}>
+            {COLUMN_LABELS[col.index]}
+          </span>
+        ),
+    )
+  }
+  {
+    scene.groups.map(
+      (group) =>
+        group.opacity > 0.02 && (
+          <div
+            class:list={['scene__group', { 'scene__group--hi': group.highlight }]}
+            style={`--left:${group.left}%;--w:${group.width}%;--top:${group.top}%;--o:${group.opacity}`}
+          >
+            <span class="scene__rule" />
+            <span>{GROUP_LABELS[group.key]}</span>
+          </div>
+        ),
+    )
+  }
+  {
+    scene.pieces.map((piece) => (
+      <div
+        class={`scene__piece scene__piece--${piece.kind}`}
+        style={`--x:${piece.x}%;--y:${piece.y}%;--r:${piece.rot}deg;--o:${piece.opacity}`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .scene {
+    /* --d: 0 = papel, 1 = verde profundo (só o "ponto de virada" escurece). */
+    --ink: color-mix(in srgb, var(--color-white) calc(var(--d) * 100%), var(--color-green-900));
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    container-type: inline-size;
+    background: color-mix(in srgb, var(--color-green-900) calc(var(--d) * 100%), var(--color-paper));
+  }
+
+  .scene__ground {
+    position: absolute;
+    inset: 80% 0 auto;
+    height: 1.5px;
+    background: color-mix(in srgb, var(--color-teal-700) calc(var(--d) * 100%), var(--color-border-strong));
+  }
+
+  .scene__col,
+  .scene__group {
+    position: absolute;
+    font-size: clamp(0.6875rem, 3cqw, 0.875rem);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    opacity: var(--o);
+  }
+
+  .scene__col {
+    top: 82.5%;
+    left: var(--x);
+    color: var(--ink);
+    transform: translateX(-50%);
+  }
+
+  .scene__group {
+    top: var(--top);
+    left: var(--left);
+    width: var(--w);
+    display: grid;
+    gap: 0.375rem;
+    color: var(--color-text-faint);
+    font-size: clamp(0.625rem, 2.6cqw, 0.8125rem);
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .scene__group span:last-child {
+    justify-self: center;
+  }
+
+  .scene__rule {
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--illus-metal);
+  }
+
+  /* Recicláveis secos em destaque: linha mais grossa e turquesa + texto escuro. */
+  .scene__group--hi {
+    color: var(--color-teal-700);
+  }
+
+  .scene__group--hi .scene__rule {
+    height: 3px;
+    background: var(--color-teal-500);
+  }
+
+  .scene__piece {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w, 5.8%);
+    aspect-ratio: var(--ar, 1);
+    border-radius: var(--br, 0);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    opacity: var(--o);
+    transform: translate(-50%, -50%) rotate(var(--r));
+  }
+
+  /* 0 papel · 1 plástico · 2 metal · 3 vidro · 4 orgânico · 5 rejeito (formas genéricas). */
+  .scene__piece--0 {
+    --bg: var(--illus-paper);
+    --line: var(--illus-paper-line);
+    --br: 3px;
+  }
+
+  .scene__piece--1 {
+    --bg: var(--illus-plastic);
+    --line: var(--illus-plastic-line);
+    --br: 50%;
+  }
+
+  .scene__piece--2 {
+    --bg: var(--illus-metal);
+    --line: var(--illus-metal-line);
+    --w: 7.25%;
+    --ar: 16 / 9;
+    --br: 4px;
+  }
+
+  .scene__piece--3 {
+    --bg: var(--illus-glass);
+    --line: var(--illus-glass-line);
+    --w: 4.9%;
+    --br: 2px;
+  }
+
+  .scene__piece--4 {
+    --bg: var(--illus-organic);
+    --line: var(--illus-organic-line);
+    --br: 55% 45% 50% 40%;
+  }
+
+  .scene__piece--5 {
+    --bg: var(--illus-waste);
+    --line: var(--illus-waste-line);
+    --ar: 4 / 3;
+    --br: 2px;
+  }
+</style>

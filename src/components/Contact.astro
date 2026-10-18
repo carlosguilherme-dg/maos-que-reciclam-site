@@ -1,0 +1,145 @@
+---
+/**
+ * Contato — encerramento visual. Nenhum contato foi confirmado: canais sem `href` aparecem como
+ * pendentes (sem link, sem "#"). Preencha `channels` em src/data/content.ts quando a ONG confirmar.
+ */
+import { channels } from '../data/content';
+import Placeholder from './Placeholder.astro';
+---
+
+<section id="contato" class="contact" aria-labelledby="contato-titulo">
+  <div class="contact__photo">
+    <Placeholder label="FOTO DE GRUPO" hint="associadas e associados reunidos, ao ar livre" />
+  </div>
+
+  <div class="container">
+    <div class="contact__card">
+      <p class="eyebrow">Contato</p>
+      <h2 id="contato-titulo">Vamos conversar?</h2>
+      <p class="lead contact__lead">
+        Para entregas, coletas, parcerias ou para conhecer de perto quem faz a reciclagem acontecer.
+      </p>
+
+      <ul class="channels">
+        {
+          channels.map((channel) =>
+            channel.href ? (
+              <li>
+                <a class="channel" href={channel.href}>
+                  <span class="channel__label">{channel.label}</span>
+                  <span class="channel__value">{channel.display}</span>
+                  <span class="channel__end" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              </li>
+            ) : (
+              <li>
+                <div class="channel channel--pending">
+                  <span class="channel__label">{channel.label}</span>
+                  <span class="channel__value">{channel.display}</span>
+                  <span class="channel__end">a confirmar</span>
+                </div>
+              </li>
+            ),
+          )
+        }
+      </ul>
+      <span class="pending">Canais e foto a confirmar</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-bottom: clamp(4.5rem, 8vw, 7.5rem);
+  }
+
+  .contact__photo {
+    height: clamp(22.5rem, 62svh, 42.5rem);
+  }
+
+  .contact__card {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    max-width: 52rem;
+    padding-top: clamp(1.75rem, 4vw, 3.5rem);
+    background: var(--color-white);
+  }
+
+  .contact__card h2 {
+    font-size: clamp(2.75rem, 1.5rem + 4.5vw, 5.25rem);
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  .contact__card .eyebrow {
+    margin-bottom: 1rem;
+  }
+
+  .contact__lead {
+    max-width: 30em;
+    margin-top: 1.25rem;
+  }
+
+  .channels {
+    justify-self: stretch;
+    margin: 2rem 0 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .channel {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 9.5rem) 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+    padding: 0 0.25rem;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  a.channel:hover {
+    background: var(--color-paper);
+    color: var(--color-text);
+  }
+
+  .channel__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .channel__value {
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+    font-weight: var(--weight-button);
+    overflow-wrap: anywhere;
+  }
+
+  .channel__end {
+    font-size: 1.375rem;
+  }
+
+  /* Canal sem destino confirmado: aparência de pendente, nada clicável. */
+  .channel--pending .channel__value {
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+  }
+
+  .channel--pending .channel__end {
+    color: var(--color-pending-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  /* Cartão sobrepõe a base da foto no desktop. */
+  @media (min-width: 860px) {
+    .contact__card {
+      margin-top: -11.25rem;
+      padding-inline: clamp(1.5rem, 4vw, 3.5rem) 3.5rem;
+    }
+  }
+</style>

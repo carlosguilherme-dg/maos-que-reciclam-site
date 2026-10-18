@@ -1,0 +1,136 @@
+---
+/**
+ * O que fazemos — versão ESTÁTICA (referência para mobile, prefers-reduced-motion e sem JS).
+ * A futura animação (GSAP pin + scrub) deve melhorar este mesmo HTML, nunca substituí-lo:
+ * os ganchos `data-flow-*` marcam o que será animado. Conteúdo operacional real é pendência.
+ */
+import { flowSteps } from '../data/content';
+import FlowScene from './FlowScene.astro';
+---
+
+<section
+  id="o-que-fazemos"
+  class="section section--paper"
+  aria-labelledby="o-que-fazemos-titulo"
+  data-scene="flow"
+>
+  <div class="container">
+    <p class="eyebrow">O que fazemos</p>
+    <h2 id="o-que-fazemos-titulo" class="how__title">Do descarte ao recurso, em quatro etapas.</h2>
+
+    <ol class="steps" data-flow-steps>
+      {
+        flowSteps.map((step) => (
+          <li class="step" data-flow-step={step.num}>
+            <div class="step__frame" data-flow-frame>
+              <FlowScene progress={step.progress} label={step.label} />
+            </div>
+            <div class="step__head">
+              <span class="step__num">{step.num}</span>
+              <h3 class="step__title">{step.title}</h3>
+            </div>
+            <p class="step__text">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <span class="pending how__pending">Etapas e materiais ilustrativos — detalhes operacionais a confirmar</span>
+
+    <div class="outro" data-flow-outro>
+      <div class="outro__ring">
+        <FlowScene progress={1} label="ciclo completo: o descarte volta a ser recurso" />
+      </div>
+      <p class="outro__text">O que parecia descarte volta a ser recurso.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .how__title {
+    max-width: 14em;
+  }
+
+  .steps {
+    display: grid;
+    gap: 2.5rem 1.75rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .step {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .step__frame {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+  }
+
+  .step__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .step__num {
+    color: var(--color-teal-700);
+    font-size: var(--text-eyebrow);
+    font-weight: var(--weight-bold);
+  }
+
+  .step__title {
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .step__text {
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+  }
+
+  .how__pending {
+    margin-top: 1.5rem;
+  }
+
+  .outro {
+    display: grid;
+    align-items: center;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  .outro__ring {
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .outro__text {
+    max-width: 12em;
+    font-size: var(--text-lead);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.028em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 860px) {
+    .outro {
+      grid-template-columns: minmax(0, 20rem) 1fr;
+    }
+  }
+</style>

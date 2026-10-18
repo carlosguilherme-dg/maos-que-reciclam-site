@@ -1,0 +1,272 @@
+---
+import { indicators, pillars, timeline } from '../data/content';
+import Placeholder from './Placeholder.astro';
+---
+
+<section id="quem-somos" class="section about" aria-labelledby="quem-somos-titulo">
+  <div class="container">
+    <div class="about__intro">
+      <div>
+        <p class="eyebrow">Quem somos</p>
+        <h2 id="quem-somos-titulo">Uma história construída por quem vive a reciclagem.</h2>
+      </div>
+      <div class="about__text">
+        <p>
+          A Mãos que Reciclam é uma associação de catadores e recicladores de Uberlândia (MG). O
+          trabalho coletivo é anterior ao papel: a formalização da associação veio em 2025.
+        </p>
+        <p>
+          Nosso propósito une duas frentes que não se separam: cuidar do que a cidade descarta e
+          cuidar de quem faz esse trabalho.
+        </p>
+        <span class="pending">Texto provisório — validar com a associação</span>
+      </div>
+    </div>
+
+    <ol class="timeline" aria-label="Linha do tempo">
+      {
+        timeline.map((item) => (
+          <li class={`timeline__item timeline__item--${item.mark}`}>
+            <span class="timeline__dot" aria-hidden="true" />
+            <p class="timeline__when">{item.when}</p>
+            <p class="timeline__what">{item.what}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <span class="pending">Linha do tempo provisória — marcos a confirmar (só a formalização em 2025 foi informada)</span>
+
+    <div class="impact">
+      <div class="impact__head">
+        <h3 class="eyebrow">Nosso impacto</h3>
+        <span class="pending">Números a confirmar — nenhum valor foi estimado</span>
+      </div>
+      <dl class="impact__list">
+        {
+          indicators.map((label) => (
+            <div class="impact__item">
+              <dt>
+                <span class="pending-value" role="img" aria-label="valor a confirmar">
+                  XX
+                </span>
+              </dt>
+              <dd>{label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="beliefs">
+      <div class="beliefs__photo">
+        <Placeholder label="FOTO" hint="associadas e associados em trabalho coletivo" />
+      </div>
+      <div>
+        <h3 class="eyebrow">No que acreditamos</h3>
+        <ol class="beliefs__list">
+          {
+            pillars.map((pillar, i) => (
+              <li class="pillar">
+                <span class="pillar__num">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h4 class="pillar__title">{pillar.title}</h4>
+                  <p class="pillar__text">{pillar.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <span class="pending beliefs__pending">Descrições conceituais — validar com a associação</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__intro {
+    display: grid;
+    gap: var(--space-4) clamp(2rem, 5vw, 6rem);
+    align-items: start;
+  }
+
+  .about__text {
+    display: grid;
+    gap: 1.25rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-body-lg);
+  }
+
+  @media (min-width: 860px) {
+    .about__intro {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about__text {
+      padding-top: clamp(0rem, 3vw, 3rem);
+    }
+  }
+
+  /* ---------- Linha do tempo ---------- */
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+    gap: 0 1.75rem;
+    margin-top: var(--space-block);
+  }
+
+  .timeline__item {
+    position: relative;
+    padding-block: 2rem;
+    border-top: 2px solid var(--color-teal-500);
+  }
+
+  .timeline__item--future {
+    border-top: 2px dashed var(--color-line-dashed);
+  }
+
+  .timeline__dot {
+    position: absolute;
+    top: -9px;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-teal-500);
+  }
+
+  /* 2025 (marco informado): ponto escuro com halo dourado. Futuro: ponto vazio e tracejado. */
+  .timeline__item--now .timeline__dot {
+    background: var(--color-green-900);
+    box-shadow: 0 0 0 5px var(--color-gold-500);
+  }
+
+  .timeline__item--future .timeline__dot {
+    background: var(--color-white);
+    border: 2px dashed var(--color-text-faint);
+  }
+
+  .timeline__when {
+    font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+
+  .timeline__item--future .timeline__when {
+    color: var(--color-text-muted);
+  }
+
+  .timeline__what {
+    margin-top: 0.625rem;
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+  }
+
+  /* ---------- Indicadores ---------- */
+
+  .impact {
+    margin-top: var(--space-block);
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .impact__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .impact__head .eyebrow {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .impact__head .eyebrow::before {
+    display: none;
+  }
+
+  .impact__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr));
+    gap: 2rem;
+    margin: 2rem 0 0;
+  }
+
+  .impact__item {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .impact__item dt {
+    font-size: clamp(3.5rem, 2.8rem + 3vw, 5.5rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .impact__item dd {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+  }
+
+  /* ---------- Pilares ---------- */
+
+  .beliefs {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 6.5rem);
+    align-items: center;
+    margin-top: var(--space-section);
+  }
+
+  .beliefs__photo {
+    aspect-ratio: 4 / 5;
+    max-height: 40rem;
+  }
+
+  .beliefs__list {
+    margin-top: 1.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .beliefs__pending {
+    margin-top: 1.25rem;
+  }
+
+  .pillar {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0.5rem 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pillar__num {
+    padding-top: 0.5rem;
+    color: var(--color-teal-700);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  .pillar__title {
+    font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+
+  .pillar__text {
+    margin-top: 0.5rem;
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+  }
+
+  @media (min-width: 860px) {
+    .beliefs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

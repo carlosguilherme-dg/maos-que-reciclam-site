@@ -1,0 +1,20 @@
+---
+/**
+ * Espaço reservado para fotografia real (ainda não fornecida). O rótulo é visível e o conjunto é
+ * exposto como UMA imagem com nome acessível, sem esconder que se trata de um placeholder.
+ * Preenche 100% do contêiner pai, que define tamanho/proporção. Sobreposições (selos, legendas)
+ * devem ser irmãs deste elemento, não filhas, pois o conteúdo de role="img" é apresentacional.
+ */
+interface Props {
+  /** Título curto, ex.: "FOTO HERO". */
+  label: string;
+  /** Descrição da foto desejada. */
+  hint: string;
+}
+
+const { label, hint } = Astro.props;
+---
+
+<div class="placeholder" role="img" aria-label={`Imagem pendente: ${label.toLowerCase()}, ${hint}`}>
+  <span class="placeholder__label" aria-hidden="true">{label}<br />{hint}</span>
+</div>

@@ -1,25 +1,69 @@
 ---
 import { sections, site } from '../data/site';
+import Lockup from './Lockup.astro';
 ---
 
 <header class="site-header">
-  <div class="container site-header__inner">
-    <a class="site-header__brand" href="#inicio">{site.name}</a>
-    <nav aria-label="Principal">
-      <ul class="site-header__list">
+  <div class="site-header__inner">
+    <a class="site-header__brand" href="#inicio" aria-label={`${site.name} — início`}>
+      <Lockup />
+    </a>
+
+    <!-- Navegação completa: só aparece a partir de 1280px, onde realmente cabe. -->
+    <nav class="site-header__nav" aria-label="Principal">
+      <ul>
         {
-          sections
-            .filter((s) => s.id !== 'inicio')
-            .map((s) => (
-              <li>
-                <a href={`#${s.id}`}>{s.label}</a>
-              </li>
-            ))
+          sections.map((s) => (
+            <li>
+              <a class="nav-link" href={`#${s.id}`} data-nav-link>
+                {s.label}
+              </a>
+            </li>
+          ))
         }
       </ul>
     </nav>
+
+    <div class="site-header__actions">
+      <a class="button button--cta site-header__cta" href={site.cta.href}>{site.cta.label}</a>
+      <!-- Abaixo de 1280px. Sem JS o botão é ocultado (ver BaseLayout); o rodapé repete a navegação. -->
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menu-panel"
+        aria-haspopup="dialog"
+        data-menu-open
+      >
+        <span class="menu-toggle__icon" aria-hidden="true"></span>
+        Menu
+      </button>
+    </div>
   </div>
 </header>
+
+<!-- Menu compacto: <dialog> modal nativo (foco preso, Esc fecha, conteúdo atrás fica inerte). -->
+<dialog id="menu-panel" class="menu-panel on-dark" aria-label="Menu" data-menu>
+  <div class="menu-panel__bar">
+    <Lockup tone="dark" />
+    <button class="menu-panel__close" type="button" data-menu-close autofocus>Fechar</button>
+  </div>
+  <nav class="menu-panel__nav" aria-label="Menu principal">
+    <ul>
+      {
+        sections.map((s) => (
+          <li>
+            <a class="menu-panel__link" href={`#${s.id}`} data-nav-link>
+              {s.label}
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="button button--cta menu-panel__cta" href={site.cta.href}>{site.cta.label}</a>
+</dialog>
 
 <style>
   .site-header {
@@ -28,52 +72,279 @@ import { sections, site } from '../data/site';
     z-index: 50;
     height: var(--header-height);
     background: var(--color-header-bg);
-    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--color-border);
   }
 
   .site-header__inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-4);
+    max-width: 90rem;
     height: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
   }
 
   .site-header__brand {
     flex: none;
-    font-weight: 700;
-    color: var(--color-green-900);
+    border-radius: var(--radius-pill);
     text-decoration: none;
   }
 
-  /* Provisório no mobile: uma linha rolável. A navegação compacta (menu) é etapa futura. */
-  nav {
-    min-width: 0;
-    overflow-x: auto;
+  .site-header__nav {
+    display: none;
   }
 
-  .site-header__list {
+  .site-header__actions {
     display: flex;
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    white-space: nowrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
   }
 
-  .site-header__list a {
-    display: inline-block;
-    padding-block: var(--space-2);
-    color: var(--color-text);
-    text-decoration: none;
+  .site-header__cta {
+    min-height: var(--touch-target);
+    padding-inline: 1rem;
     font-size: var(--text-sm);
   }
 
-  .site-header__list a:hover,
-  .site-header__list a[aria-current='true'] {
-    color: var(--color-green-700);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+  /* Telas muito estreitas: o CTA vive no menu e no hero; o header mantém só lockup + Menu. */
+  @media (max-width: 399px) {
+    .site-header__cta {
+      display: none;
+    }
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    padding: 0 0.875rem;
+    border: 1.5px solid var(--color-green-900);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-button);
+    cursor: pointer;
+  }
+
+  .menu-toggle:hover {
+    background: var(--color-paper);
+  }
+
+  /* Dois traços (ícone de menu). */
+  .menu-toggle__icon {
+    width: 1rem;
+    height: 0.625rem;
+    border-block: 2px solid var(--color-green-900);
+  }
+
+  @media (min-width: 1280px) {
+    .site-header__nav {
+      display: block;
+      margin-left: auto;
+    }
+
+    .site-header__nav ul {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .site-header__actions {
+      margin-left: 0.75rem;
+    }
+
+    .site-header__cta {
+      padding-inline: 1.375rem;
+      min-height: 2.875rem;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0.625rem 0.75rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    color: var(--color-green-900);
+  }
+
+  /* Seção atual: peso maior + barra turquesa (não depende só de cor). */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.75rem 0.25rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-teal-500);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .nav-link[aria-current='true'] {
+    color: var(--color-green-900);
+    font-weight: var(--weight-button);
+  }
+
+  .nav-link[aria-current='true']::after {
+    opacity: 1;
+  }
+
+  /* ---------- Painel do menu compacto ---------- */
+
+  .menu-panel {
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--gutter) var(--space-4);
+    border: 0;
+    background: var(--color-green-900);
+    color: var(--color-on-dark);
+    overflow-y: auto;
+  }
+
+  .menu-panel[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-panel__bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-height);
+  }
+
+  .menu-panel__close {
+    min-height: var(--touch-target);
+    padding: 0 1rem;
+    border: 1.5px solid var(--color-white);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-button);
+    cursor: pointer;
+  }
+
+  .menu-panel__close:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .menu-panel__nav {
+    width: 100%;
+    max-width: 40rem;
+    margin-top: var(--space-4);
+  }
+
+  .menu-panel__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+    color: var(--color-on-dark);
+    font-size: 1.75rem;
+    font-weight: var(--weight-button);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .menu-panel__link:hover {
+    color: var(--color-gold-500);
+  }
+
+  /* Seção atual: dourado + marcador "•" (não depende só de cor). */
+  .menu-panel__link[aria-current='true'] {
+    color: var(--color-gold-500);
+  }
+
+  .menu-panel__link[aria-current='true']::before {
+    content: '•';
+    margin-right: 0.5rem;
+  }
+
+  .menu-panel__link span {
+    margin-left: auto;
+    font-size: 1.25rem;
+  }
+
+  .menu-panel__cta {
+    align-self: flex-start;
+    margin-top: var(--space-4);
+    min-width: min(100%, 20rem);
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+  }
+
+  /* Com o menu aberto o conteúdo atrás não rola. */
+  :global(html:has(.menu-panel[open])) {
+    overflow: hidden;
   }
 </style>
+
+<script>
+  // Menu compacto (dialog modal) + scroll-spy. JS nativo, sem biblioteca.
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const openButton = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeButton = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  if (menu && openButton && closeButton) {
+    openButton.addEventListener('click', () => {
+      menu.showModal();
+      openButton.setAttribute('aria-expanded', 'true');
+    });
+    closeButton.addEventListener('click', () => menu.close());
+    // Escolher uma seção fecha o menu; a navegação por âncora segue normalmente.
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) menu.close();
+    });
+    // Cobre Esc, botão Fechar e links: mantém aria-expanded coerente.
+    menu.addEventListener('close', () => openButton.setAttribute('aria-expanded', 'false'));
+    // Se a janela passar a comportar o menu completo com o painel aberto, fecha o painel.
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', (event) => {
+      if (event.matches && menu.open) menu.close();
+    });
+  }
+
+  // Scroll-spy: a seção que cruza uma faixa fina a ~40% da altura da viewport vira a atual.
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
+  const setCurrent = (id: string) => {
+    links.forEach((link) => {
+      if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const ids = new Set(Array.from(links, (link) => link.hash.slice(1)));
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setCurrent(entry.target.id);
+      }
+    },
+    { rootMargin: '-40% 0px -59% 0px' },
+  );
+  ids.forEach((id) => {
+    const target = document.getElementById(id);
+    if (target) observer.observe(target);
+  });
+</script>

@@ -1,0 +1,246 @@
+---
+/**
+ * Quadro estático da cena "ciclo" (anel + peças genéricas) em um dado progresso 0–1.
+ * Gerado no build por `flowScene` (src/lib/scenes.ts). As peças são formas ilustrativas: não
+ * representam materiais aceitos nem o processo real da ONG. Na etapa de scrollytelling, cada
+ * `.flow__piece` / `.flow__node` poderá ser animado em vez de re-renderizado.
+ */
+import { flowScene } from '../lib/scenes';
+
+interface Props {
+  progress: number;
+  /** Descrição para tecnologia assistiva. */
+  label: string;
+}
+
+const { progress, label } = Astro.props;
+const scene = flowScene(progress);
+---
+
+<div class="flow" role="img" aria-label={`Ilustração do ciclo — ${label}`} style={`--deg:${scene.deg}deg`}>
+  <div class="flow__track"></div>
+  <div class="flow__ring"></div>
+  {
+    scene.travelerVisible && (
+      <div class="flow__traveler">
+        <span />
+      </div>
+    )
+  }
+  {
+    scene.nodes.map((node) => (
+      <div class={`flow__node flow__node--${node.state}`} style={`--x:${node.x}%;--y:${node.y}%`}>
+        {node.num}
+      </div>
+    ))
+  }
+  {
+    scene.bagOpacity > 0.02 && (
+      <div class="flow__bag" style={`--o:${scene.bagOpacity}`}>
+        <span>misturado</span>
+      </div>
+    )
+  }
+  {
+    scene.bales.map(
+      (bale) => bale.opacity > 0.02 && <div class="flow__bale" style={`--x:${bale.x}%;--o:${bale.opacity}`} />,
+    )
+  }
+  {
+    scene.pieces.map((piece) => (
+      <div
+        class={`flow__piece flow__piece--${piece.kind}`}
+        style={`--x:${piece.x}%;--y:${piece.y}%;--r:${piece.rot}deg;--o:${piece.opacity}`}
+      />
+    ))
+  }
+  {
+    scene.endOpacity > 0.02 && (
+      <div class="flow__end" style={`--o:${scene.endOpacity}`}>
+        <span>de volta à cadeia produtiva</span>
+        <strong>recurso</strong>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .flow {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .flow__track,
+  .flow__ring,
+  .flow__traveler {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+  }
+
+  .flow__track {
+    box-shadow: inset 0 0 0 2px var(--illus-ring);
+  }
+
+  .flow__ring {
+    background: conic-gradient(var(--color-teal-500) var(--deg), transparent 0deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  }
+
+  /* Ponto dourado que percorre o anel. */
+  .flow__traveler {
+    transform: rotate(var(--deg));
+  }
+
+  .flow__traveler span {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3.4%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 4px var(--color-white);
+  }
+
+  .flow__node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: grid;
+    place-items: center;
+    width: 8%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-green-900);
+    box-shadow: inset 0 0 0 2px var(--illus-ring);
+    font-size: clamp(0.6875rem, 5cqw, 0.9375rem);
+    font-weight: var(--weight-bold);
+    transform: translate(-50%, -50%);
+  }
+
+  .flow__node--active {
+    background: var(--color-green-900);
+    color: var(--color-white);
+    box-shadow: none;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+
+  .flow__node--done {
+    background: var(--color-teal-700);
+    color: var(--color-white);
+    box-shadow: none;
+  }
+
+  .flow__bag {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30%;
+    aspect-ratio: 1;
+    border: 1.5px dashed color-mix(in srgb, var(--color-green-900) 35%, transparent);
+    border-radius: 50%;
+    opacity: var(--o);
+    transform: translate(-50%, -50%);
+  }
+
+  .flow__bag span {
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-text-muted);
+    font-size: clamp(0.6875rem, 4.6cqw, 0.8125rem);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .flow__bale {
+    position: absolute;
+    left: var(--x);
+    top: 56.6%;
+    width: 10%;
+    height: 16%;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-green-900) 45%, transparent);
+    opacity: var(--o);
+    transform: translate(-50%, -50%);
+  }
+
+  .flow__piece {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w, 3.6%);
+    aspect-ratio: var(--ar, 1);
+    border-radius: var(--br, 0);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    opacity: var(--o);
+    transform: translate(-50%, -50%) rotate(var(--r));
+  }
+
+  /* Quatro formas genéricas (cor + forma): papel, plástico, metal, vidro são só inspiração visual. */
+  .flow__piece--0 {
+    --bg: var(--illus-paper);
+    --line: var(--illus-paper-line);
+    --br: 3px;
+  }
+
+  .flow__piece--1 {
+    --bg: var(--illus-plastic);
+    --line: var(--illus-plastic-line);
+    --br: 50%;
+  }
+
+  .flow__piece--2 {
+    --bg: var(--illus-metal);
+    --line: var(--illus-metal-line);
+    --w: 4.6%;
+    --ar: 16 / 9;
+    --br: 4px;
+  }
+
+  .flow__piece--3 {
+    --bg: var(--illus-glass);
+    --line: var(--illus-glass-line);
+    --w: 3%;
+    --br: 2px;
+  }
+
+  .flow__end {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    gap: 0.375rem;
+    text-align: center;
+    opacity: var(--o);
+    transform: translate(-50%, -50%);
+  }
+
+  .flow__end span {
+    color: var(--color-teal-700);
+    font-size: clamp(0.6875rem, 4cqw, 0.8125rem);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .flow__end strong {
+    color: var(--color-green-900);
+    font-size: clamp(1.75rem, 15cqw, 4rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+</style>

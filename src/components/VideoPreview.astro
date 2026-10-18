@@ -1,0 +1,110 @@
+---
+/**
+ * Bloco do vídeo institucional: SOMENTE visual nesta etapa (sem iframe, sem YouTube, sem scripts
+ * de terceiros). A moldura mantém 16:9 fixo; quando o vídeo existir, o carregamento sob demanda
+ * entra trocando o botão por um iframe (youtube-nocookie) APÓS o clique, sem alterar o layout.
+ */
+---
+
+<section class="video on-dark" aria-labelledby="video-titulo">
+  <div class="container">
+    <div class="video__head">
+      <div>
+        <p class="eyebrow">Vídeo institucional</p>
+        <h2 id="video-titulo">Conheça a Mãos que Reciclam</h2>
+      </div>
+      <span class="pending">Vídeo e imagem de capa a fornecer</span>
+    </div>
+
+    <div class="video__frame" data-video>
+      <div class="video__cover" role="img" aria-label="Imagem de capa do vídeo (pendente)">
+        <span aria-hidden="true">IMAGEM DE CAPA DO VÍDEO</span>
+      </div>
+      <button
+        class="video__play"
+        type="button"
+        disabled
+        aria-label="Assistir ao vídeo Conheça a Mãos que Reciclam (indisponível: vídeo ainda não fornecido)"
+      >
+        <span class="video__icon" aria-hidden="true"></span>
+        <span aria-hidden="true">Assistir ao vídeo</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .video {
+    padding-block: clamp(4.5rem, 3rem + 4vw, 8rem);
+    background: var(--color-green-900);
+    color: var(--color-on-dark);
+  }
+
+  .video__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 3rem);
+  }
+
+  .video__head h2 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .video__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .video__cover {
+    position: absolute;
+    inset: 0;
+    padding: 1rem;
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-white) 7%, var(--color-green-900)) 0 14px,
+      color-mix(in srgb, var(--color-white) 3%, var(--color-green-900)) 14px 28px
+    );
+    color: var(--color-on-dark-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .video__play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: max-content;
+    height: max-content;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-on-dark);
+    font-size: 1.0625rem;
+    font-weight: var(--weight-semibold);
+  }
+
+  .video__icon {
+    display: grid;
+    place-items: center;
+    width: clamp(4.5rem, 8vw, 7rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+  }
+
+  /* Triângulo de "play" desenhado em CSS. */
+  .video__icon::after {
+    content: '';
+    margin-left: 0.4em;
+    border-left: 1.5rem solid var(--color-green-900);
+    border-block: 0.94rem solid transparent;
+  }
+</style>

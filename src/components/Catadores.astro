@@ -1,0 +1,465 @@
+---
+/**
+ * Catadores — transição da cena anterior + carrossel de pessoas.
+ * Todas as pessoas são MOCKS neutros ("Pessoa 0N"): sem nomes, fotos ou falas reais até haver
+ * autorização. Sem JS, todos os slides aparecem em sequência; com JS vira carrossel (um por vez).
+ * Autoplay: `data-autoplay` em milissegundos (remova o atributo para desligar). Nunca inicia com
+ * prefers-reduced-motion.
+ */
+import { people } from '../data/content';
+import Placeholder from './Placeholder.astro';
+
+const total = people.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="catadores" class="section catadores" aria-labelledby="catadores-titulo">
+  <div class="container">
+    <div class="bridge">
+      <div class="bridge__ring">
+        <div class="bridge__photo">
+          <Placeholder label="FOTO" hint="mãos" />
+        </div>
+        <span class="bridge__dot" aria-hidden="true"></span>
+      </div>
+      <p class="bridge__text">
+        Mas esse ciclo só acontece porque há <strong>pessoas fazendo o trabalho.</strong>
+      </p>
+    </div>
+
+    <div class="section-head catadores__head">
+      <div>
+        <p class="eyebrow">Catadores</p>
+        <h2 id="catadores-titulo">A reciclagem começa pelas mãos de alguém.</h2>
+      </div>
+      <p class="section-head__text">
+        Por trás de cada material que volta à cadeia produtiva existe uma pessoa, uma família e um
+        ofício que merece reconhecimento.
+      </p>
+    </div>
+
+    <div
+      class="carousel"
+      role="region"
+      aria-roledescription="carrossel"
+      aria-label="Pessoas da associação"
+      data-carousel
+      data-autoplay="9000"
+    >
+      <div class="carousel__slides" aria-live="off" data-carousel-slides>
+        {
+          people.map((person, i) => (
+            <article
+              class="slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} de ${total}`}
+              data-carousel-slide
+            >
+              <div class="slide__photo">
+                <Placeholder
+                  label={`RETRATO · pessoa ${pad(i + 1)}`}
+                  hint="foto com autorização de uso de imagem"
+                />
+                <span class="slide__count">
+                  {pad(i + 1)} / {pad(total)}
+                </span>
+              </div>
+              <figure class="slide__body">
+                <span class="slide__mark" aria-hidden="true">
+                  “
+                </span>
+                <blockquote>{person.quote}</blockquote>
+                <figcaption>
+                  <span class="slide__name">{person.name}</span>
+                  <span class="slide__role">{person.role}</span>
+                  <span class="pending">Mock — substituir por pessoa real, com autorização</span>
+                </figcaption>
+              </figure>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Controles só funcionam com JS: nascem ocultos e o script os revela. -->
+      <div class="carousel__controls" hidden data-carousel-controls>
+        <div class="carousel__dots" role="group" aria-label="Escolher pessoa">
+          {
+            people.map((person, i) => (
+              <button
+                class="carousel__dot"
+                type="button"
+                aria-label={`Ver ${person.name}`}
+                data-carousel-dot
+              >
+                {pad(i + 1)}
+              </button>
+            ))
+          }
+        </div>
+        <div class="carousel__progress" aria-hidden="true"><span data-carousel-bar></span></div>
+        <div class="carousel__buttons">
+          <button class="carousel__round" type="button" aria-label="Pessoa anterior" data-carousel-prev>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button class="carousel__pause" type="button" hidden data-carousel-pause>Pausar</button>
+          <button class="carousel__round" type="button" aria-label="Próxima pessoa" data-carousel-next>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .catadores {
+    padding-bottom: clamp(5rem, 10vw, 10rem);
+  }
+
+  /* ---------- Transição vinda de "O que fazemos" ---------- */
+
+  .bridge {
+    display: grid;
+    justify-items: center;
+    gap: 2.25rem;
+    max-width: 60rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .bridge__ring {
+    position: relative;
+    width: clamp(11.25rem, 20vw, 16.25rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 4px var(--color-teal-500);
+  }
+
+  .bridge__photo {
+    position: absolute;
+    inset: 0.875rem;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+
+  .bridge__dot {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: -0.5625rem;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+    box-shadow: 0 0 0 4px var(--color-white);
+  }
+
+  .bridge__text {
+    font-size: var(--text-lead);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .bridge__text strong {
+    font-weight: var(--weight-display);
+  }
+
+  .catadores__head {
+    margin-top: clamp(5rem, 10vw, 10rem);
+  }
+
+  /* ---------- Carrossel ---------- */
+
+  .carousel {
+    margin-top: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .slide {
+    display: grid;
+    gap: clamp(1.75rem, 5vw, 5.5rem);
+    align-items: center;
+    padding-block: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .slide[hidden] {
+    display: none;
+  }
+
+  .slide__photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+  }
+
+  .slide__count {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+  }
+
+  .slide__body {
+    display: grid;
+    gap: 1.75rem;
+    margin: 0;
+  }
+
+  .slide__mark {
+    height: 0.42em;
+    color: var(--color-teal-500);
+    font-size: clamp(5rem, 9vw, 8.75rem);
+    font-weight: var(--weight-bold);
+    line-height: 0.6;
+  }
+
+  .slide__body blockquote {
+    margin: 0;
+    font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem);
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+    text-wrap: pretty;
+  }
+
+  .slide__body figcaption {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .slide__name {
+    font-size: 1.375rem;
+    font-weight: var(--weight-bold);
+  }
+
+  .slide__role {
+    color: var(--color-text-muted);
+  }
+
+  .slide__body .pending {
+    margin-top: 0.625rem;
+  }
+
+  @media (min-width: 860px) {
+    .slide {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 0;
+      padding-block: 0;
+    }
+
+    .slide__photo {
+      aspect-ratio: 4 / 5;
+      max-height: 38rem;
+    }
+  }
+
+  /* Com JS: um slide por vez, com troca suave (zerada em reduced-motion pelos tokens). */
+  .carousel[data-ready] .slide {
+    padding-block: 0;
+    border-top: 0;
+  }
+
+  .carousel[data-ready] .slide:not([hidden]) .slide__body {
+    animation: slide-in var(--duration-slow) var(--ease-standard);
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .carousel__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 1.75rem;
+    margin-top: 2.5rem;
+  }
+
+  .carousel__controls[hidden] {
+    display: none;
+  }
+
+  .carousel__dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .carousel__dot {
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: repeating-linear-gradient(135deg, var(--color-hatch-a) 0 6px, var(--color-hatch-b) 6px 12px);
+    color: var(--color-placeholder-text);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+    transition: box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  /* Atual: anel turquesa + número em destaque (não depende só de cor). */
+  .carousel__dot[aria-current='true'] {
+    box-shadow:
+      0 0 0 3px var(--color-white),
+      0 0 0 6px var(--color-teal-500);
+    color: var(--color-green-900);
+  }
+
+  .carousel__progress {
+    position: relative;
+    flex: 1 1 10rem;
+    min-width: 7.5rem;
+    height: 2px;
+    background: var(--color-border);
+  }
+
+  .carousel__progress span {
+    position: absolute;
+    inset: 0;
+    background: var(--color-teal-500);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .carousel__buttons {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  .carousel__round,
+  .carousel__pause {
+    height: 3.25rem;
+    border: 1.5px solid var(--color-green-900);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    cursor: pointer;
+  }
+
+  .carousel__round {
+    width: 3.25rem;
+    font-size: 1.25rem;
+  }
+
+  .carousel__pause {
+    padding: 0 1.125rem;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .carousel__pause[hidden] {
+    display: none;
+  }
+
+  .carousel__round:hover,
+  .carousel__pause:hover {
+    background: var(--color-paper);
+  }
+</style>
+
+<script>
+  // Carrossel: JS nativo. Sem JS os slides ficam todos visíveis (ver CSS acima).
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
+    const controls = root.querySelector<HTMLElement>('[data-carousel-controls]');
+    const liveRegion = root.querySelector<HTMLElement>('[data-carousel-slides]');
+    const bar = root.querySelector<HTMLElement>('[data-carousel-bar]');
+    const pauseButton = root.querySelector<HTMLButtonElement>('[data-carousel-pause]');
+    const interval = Number(root.dataset.autoplay) || 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let index = 0;
+    let userPaused = false; // clicou em Pausar ou navegou manualmente
+    let hovering = false; // ponteiro sobre o carrossel
+    let timer: Animation | null = null; // a barra de progresso é o relógio do autoplay
+
+    const autoplayAllowed = () => interval > 0 && !reducedMotion.matches && !!bar;
+    const running = () => autoplayAllowed() && !userPaused && !hovering && !document.hidden;
+
+    function syncPlayback() {
+      if (!timer) return;
+      if (running()) timer.play();
+      else timer.pause();
+      liveRegion?.setAttribute('aria-live', running() ? 'off' : 'polite');
+      if (pauseButton) {
+        pauseButton.textContent = userPaused ? 'Retomar' : 'Pausar';
+        pauseButton.setAttribute(
+          'aria-label',
+          userPaused ? 'Retomar passagem automática' : 'Pausar passagem automática',
+        );
+      }
+    }
+
+    function restartTimer() {
+      timer?.cancel();
+      timer = null;
+      if (pauseButton) pauseButton.hidden = !autoplayAllowed();
+      if (!autoplayAllowed() || !bar) {
+        liveRegion?.setAttribute('aria-live', 'polite');
+        return;
+      }
+      timer = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+        duration: interval,
+        easing: 'linear',
+        fill: 'forwards',
+      });
+      timer.onfinish = () => show(index + 1);
+      syncPlayback();
+    }
+
+    function show(next: number) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => (slide.hidden = i !== index));
+      dots.forEach((dot, i) => {
+        if (i === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      restartTimer();
+    }
+
+    // Navegação manual encerra o autoplay: quem escolhe não quer ser interrompido.
+    function go(next: number) {
+      userPaused = true;
+      show(next);
+    }
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+    root.querySelector('[data-carousel-prev]')?.addEventListener('click', () => go(index - 1));
+    root.querySelector('[data-carousel-next]')?.addEventListener('click', () => go(index + 1));
+    pauseButton?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      syncPlayback();
+    });
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') go(index - 1);
+      else if (event.key === 'ArrowRight') go(index + 1);
+    });
+    root.addEventListener('mouseenter', () => {
+      hovering = true;
+      syncPlayback();
+    });
+    root.addEventListener('mouseleave', () => {
+      hovering = false;
+      syncPlayback();
+    });
+    document.addEventListener('visibilitychange', syncPlayback);
+    reducedMotion.addEventListener('change', restartTimer);
+
+    root.dataset.ready = '';
+    if (controls) controls.hidden = false;
+    show(0);
+  }
+</script>

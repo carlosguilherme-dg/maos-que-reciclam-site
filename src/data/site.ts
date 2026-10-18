@@ -1,4 +1,4 @@
-/** Ordem e âncoras das seções da página. Fonte única para header, footer e (futuro) scroll-spy. */
+/** Ordem e âncoras das seções da página. Fonte única para header, menu, footer e scroll-spy. */
 export const sections = [
   { id: 'inicio', label: 'Início' },
   { id: 'quem-somos', label: 'Quem somos' },
@@ -16,4 +16,6 @@ export const site = {
   description:
     'Associação de catadores e recicladores de Uberlândia (MG): reciclagem, valorização profissional e conscientização.',
   locale: 'pt-BR',
+  /** Rótulo e destino do CTA principal ("Quero ajudar"). */
+  cta: { label: 'Quero ajudar', href: '#como-ajudar' },
 } as const;

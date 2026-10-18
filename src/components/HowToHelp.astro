@@ -1,0 +1,448 @@
+---
+/**
+ * Como ajudar — quatro caminhos com hierarquia (não são quatro cards iguais).
+ * Nenhum valor real: pontos, horários, materiais, WhatsApp e PIX são pendências da ONG.
+ * Ações sem destino confirmado viram botões desabilitados (nunca links "#" nem URLs inventadas):
+ * ao preencher `mapUrl` / `channels[].href` em src/data/content.ts, passam a ser links reais.
+ */
+import { channels, collectionPoints, collectionRequesters } from '../data/content';
+
+const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
+---
+
+<section id="como-ajudar" class="section help" aria-labelledby="como-ajudar-titulo">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Como ajudar</p>
+        <h2 id="como-ajudar-titulo">Escolha como fazer parte do ciclo.</h2>
+      </div>
+      <p class="section-head__text">
+        Quatro caminhos diretos — do gesto de todo dia à parceria de longo prazo.
+      </p>
+    </div>
+
+    <!-- 01 · Entregue seus recicláveis (caminho principal) -->
+    <div class="path path--main">
+      <div class="path__intro">
+        <div class="path__title">
+          <span class="path__num">01</span>
+          <h3>Entregue seus recicláveis</h3>
+        </div>
+        <p class="path__text">
+          Leve seus materiais separados até um ponto de entrega da associação.
+        </p>
+        <ul class="dot-list">
+          <li>Confira os materiais aceitos no ponto</li>
+          <li>Entregue os materiais limpos e secos</li>
+          <li>Respeite o horário de recebimento</li>
+        </ul>
+        <span class="pending">Orientações provisórias — a confirmar com a associação</span>
+      </div>
+
+      <div class="points">
+        <div class="points__head">
+          <h4 class="eyebrow">Pontos de coleta</h4>
+          <span class="pending">Pontos, endereços e materiais a confirmar</span>
+        </div>
+        {
+          collectionPoints.map((point) => (
+            <article class="point" aria-labelledby={point.id}>
+              <div class="point__top">
+                <span class="point__icon" aria-hidden="true">
+                  <span />
+                </span>
+                <div>
+                  <h5 id={point.id} class="point__name">
+                    {point.name}
+                  </h5>
+                  <p class="point__address">{point.address}</p>
+                </div>
+              </div>
+              <dl class="point__facts">
+                <div>
+                  <dt>Horário</dt>
+                  <dd>{point.hours}</dd>
+                </div>
+                <div>
+                  <dt>Materiais aceitos</dt>
+                  <dd>
+                    <ul class="pills">
+                      {point.materials.map((material) => <li>{material}</li>)}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+              <div class="point__action">
+                {point.mapUrl ? (
+                  <a class="button" href={point.mapUrl} target="_blank" rel="noopener noreferrer">
+                    Abrir no mapa <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <button class="button" type="button" disabled>
+                    Abrir no mapa <span aria-hidden="true">↗</span>
+                  </button>
+                )}
+                <span class="point__note">
+                  {point.mapUrl
+                    ? 'Abre o endereço no app de mapas.'
+                    : 'Disponível quando o endereço for confirmado.'}
+                </span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="paths">
+      <!-- 02 · Precisa de coleta? -->
+      <div class="path path--side">
+        <div class="path__title">
+          <span class="path__num">02</span>
+          <h3>Precisa de coleta?</h3>
+        </div>
+        <p>Atendimento a quem gera recicláveis em volume:</p>
+        <ul class="dot-list">
+          {collectionRequesters.map((who) => <li>{who}</li>)}
+        </ul>
+        {
+          whatsapp?.href ? (
+            <a class="button" href={whatsapp.href} target="_blank" rel="noopener noreferrer">
+              Solicitar pelo WhatsApp <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <button class="button" type="button" disabled>
+              Solicitar pelo WhatsApp <span aria-hidden="true">↗</span>
+            </button>
+          )
+        }
+        <span class="pending">Número e regras de solicitação a confirmar</span>
+      </div>
+
+      <!-- 03 · Seja parceiro -->
+      <div class="path path--side">
+        <div class="path__title">
+          <span class="path__num">03</span>
+          <h3>Seja parceiro</h3>
+        </div>
+        <p>
+          Empresas e organizações que queiram fortalecer a associação podem entrar em contato. As
+          formas de parceria serão definidas junto com a ONG.
+        </p>
+        <a class="button button--outline" href="#contato">
+          Quero ser parceiro <span aria-hidden="true">→</span>
+        </a>
+        <span class="pending">Formas de parceria a definir</span>
+      </div>
+
+      <!-- 04 · Faça uma doação (bloco dourado) -->
+      <div class="path path--donate">
+        <div class="path__title">
+          <span class="path__num">04</span>
+          <h3>Faça uma doação</h3>
+        </div>
+        <p>Doações via PIX para apoiar a associação.</p>
+        <div class="pix">
+          <div class="pix__qr" role="img" aria-label="Espaço reservado para o QR Code do PIX (pendente)">
+            <span aria-hidden="true">QR CODE<br />PIX</span>
+          </div>
+          <dl class="pix__data">
+            <div>
+              <dt>Chave PIX</dt>
+              <dd class="pix__key">[chave a confirmar]</dd>
+            </div>
+            <div>
+              <dt>Beneficiário</dt>
+              <dd>[a confirmar]</dd>
+            </div>
+          </dl>
+        </div>
+        <span class="pending">QR Code, chave e beneficiário a confirmar</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .help {
+    padding-top: clamp(5rem, 11vw, 10.5rem);
+  }
+
+  .path__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.875rem;
+  }
+
+  .path__num {
+    color: var(--color-teal-700);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  .path__title h3 {
+    color: var(--color-text);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+
+  .path {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+    justify-items: start;
+    color: var(--color-text-muted);
+  }
+
+  .path > p {
+    font-size: 1.0625rem;
+  }
+
+  .path .dot-list {
+    color: var(--color-text);
+  }
+
+  /* ---------- 01 · caminho principal ---------- */
+
+  .path--main {
+    gap: 2.5rem clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 2px solid var(--color-green-900);
+    justify-items: stretch;
+  }
+
+  .path__intro {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.875rem;
+  }
+
+  .path--main .path__title h3 {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.625rem);
+  }
+
+  .path__text {
+    max-width: 28em;
+    font-size: var(--text-base);
+  }
+
+  .points {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .points__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem;
+  }
+
+  .points__head .eyebrow {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .points__head .eyebrow::before {
+    display: none;
+  }
+
+  .point {
+    display: grid;
+    gap: 1.125rem;
+    padding: clamp(1.25rem, 2.4vw, 2rem);
+    border-radius: 6px;
+    background: var(--color-paper);
+    color: var(--color-text);
+  }
+
+  .point__top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .point__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px var(--color-teal-500);
+  }
+
+  .point__icon span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--color-gold-500);
+  }
+
+  .point__name {
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+    font-weight: var(--weight-bold);
+    line-height: 1.15;
+  }
+
+  .point__address {
+    margin-top: 0.375rem;
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+  }
+
+  .point__facts {
+    margin: 0;
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .point__facts > div {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 9.5rem) 1fr;
+    gap: 0.75rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--color-border-strong);
+  }
+
+  .point__facts dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .point__facts dd {
+    margin: 0;
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .pills li {
+    padding: 0.25rem 0.75rem;
+    border: 1.5px dashed var(--color-text-faint);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .point__action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .point__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 860px) {
+    .path--main {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  /* ---------- 02–04 ---------- */
+
+  .paths {
+    display: grid;
+    gap: 3rem clamp(1.75rem, 3vw, 3rem);
+    align-items: start;
+    margin-top: clamp(3.5rem, 6vw, 6rem);
+  }
+
+  .path--side {
+    padding-top: 1.75rem;
+    border-top: 2px solid var(--color-green-900);
+  }
+
+  .path--donate {
+    padding: 1.75rem;
+    border-radius: 6px;
+    background: var(--color-gold-100);
+  }
+
+  .path--donate .path__num {
+    color: var(--color-pending-text);
+  }
+
+  .pix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.125rem;
+  }
+
+  .pix__qr {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 8.25rem;
+    height: 8.25rem;
+    border: 1.5px solid var(--color-green-900);
+    border-radius: var(--radius-sm);
+    background: repeating-linear-gradient(45deg, var(--color-white) 0 6px, color-mix(in srgb, var(--color-gold-500) 25%, var(--color-white)) 6px 12px);
+    color: var(--color-placeholder-text);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .pix__data {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  .pix__data dt {
+    color: var(--color-pending-text);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pix__data dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .pix__key {
+    font-family: var(--font-mono);
+  }
+
+  @media (min-width: 640px) {
+    .paths {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .path--donate {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .paths {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .path--donate {
+      grid-column: auto;
+    }
+  }
+</style>

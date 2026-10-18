@@ -1,29 +1,135 @@
 ---
-import { site } from '../data/site';
+import { sections, site } from '../data/site';
+import { channels, legal } from '../data/content';
+import Lockup from './Lockup.astro';
+
+const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
+<footer class="site-footer on-dark">
   <div class="container">
-    <p><strong>{site.name}</strong> · Uberlândia, Minas Gerais</p>
-    <p>Associação formalizada em 2025.</p>
-    <p class="pending">
-      Razão social, CNPJ, endereço, informações jurídicas e área de transparência (prestação de
-      contas) ainda não foram fornecidos pela ONG.
-    </p>
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <Lockup tone="dark" />
+        <p>Associação de catadores e recicladores de Uberlândia — MG.</p>
+      </div>
+
+      <section class="site-footer__col" aria-labelledby="rodape-institucional">
+        <h2 id="rodape-institucional" class="site-footer__heading">Institucional</h2>
+        <ul>
+          <li>Razão social: {legal.legalName}</li>
+          <li>CNPJ: {legal.cnpj}</li>
+          <li>Uberlândia — MG</li>
+          <li>{legal.transparency}: [a confirmar]</li>
+        </ul>
+        <p class="pending">Dados institucionais a confirmar pela ONG</p>
+      </section>
+
+      <nav class="site-footer__col" aria-labelledby="rodape-navegacao">
+        <h2 id="rodape-navegacao" class="site-footer__heading">Navegação</h2>
+        <ul>
+          {
+            sections.map((s) => (
+              <li>
+                <a href={`#${s.id}`}>{s.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <section class="site-footer__col" aria-labelledby="rodape-redes">
+        <h2 id="rodape-redes" class="site-footer__heading">Redes</h2>
+        <ul>
+          {
+            channels
+              .filter((c) => c.id !== 'email')
+              .map((c) => (
+                <li>
+                  {c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label} · a confirmar</span>}
+                </li>
+              ))
+          }
+        </ul>
+        <a class="button button--cta" href={site.cta.href}>{site.cta.label}</a>
+      </section>
+    </div>
+
+    <p class="site-footer__legal">© {year} {site.name}</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    padding-block: var(--space-5);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem) 2rem;
     background: var(--color-green-900);
-    color: #fff;
+    color: var(--color-on-dark-muted);
     font-size: var(--text-sm);
   }
 
-  /* O aviso de pendência mantém contraste próprio sobre o fundo escuro. */
-  .site-footer .pending {
-    color: var(--color-text-muted);
-    background: var(--color-surface);
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr));
+    gap: var(--space-5);
+  }
+
+  .site-footer__brand {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+  }
+
+  .site-footer__brand p {
+    max-width: 22em;
+    font-size: 1rem;
+  }
+
+  .site-footer__col {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+  }
+
+  .site-footer__col ul {
+    display: grid;
+    gap: 0;
+  }
+
+  .site-footer__col li {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+
+  .site-footer__col .button {
+    justify-self: start;
+    margin-top: 0.75rem;
+  }
+
+  .site-footer__heading {
+    margin-bottom: 0.375rem;
+    color: var(--color-on-dark-accent);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+
+  .site-footer a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: var(--color-on-dark);
+  }
+
+  .site-footer a:not(.button):hover {
+    color: var(--color-gold-500);
+  }
+
+  .site-footer__legal {
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 0.18);
+    font-size: 0.875rem;
   }
 </style>

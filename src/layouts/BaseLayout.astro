@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
+import fontUrl from '../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -18,10 +19,14 @@ const { title = site.name, description = site.description } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b3d2e" />
+    <meta name="theme-color" content="#0e3e27" />
     <!-- REMOVER no lançamento: o conteúdo ainda é provisório e não deve ser indexado. -->
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
+    <!-- Fonte própria (sem terceiros), pré-carregada para evitar troca visível de fonte. -->
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <!-- Sem JS o botão "Menu" não funcionaria: o rodapé repete a navegação. -->
+    <noscript><style>.menu-toggle { display: none !important; }</style></noscript>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
