@@ -25,7 +25,7 @@ Impacto humano inicial → história da organização → como funciona o trabal
 Header fixo; menu completo a partir de 1280px e menu compacto (overlay) abaixo disso.
 
 ## Direção visual
-Ver "Princípios visuais" em `CLAUDE.md`. Paleta e tipografia aprovadas, em `src/styles/tokens.css` (a paleta final e a logo oficial ainda podem refinar valores, sempre pelos tokens).
+Ver "Princípios visuais" em `CLAUDE.md`. Paleta e tipografia aprovadas, em `src/styles/tokens.css`. Marca oficial (logo vetorial, paleta e tipografia formalizadas): `docs/brand-guidelines.md`.
 
 ## Regra de conteúdo
 Nenhum número, endereço, ponto de coleta, telefone, PIX, parceiro, material aceito ou detalhe operacional pode ser apresentado como definitivo sem confirmação da ONG. A lista de pendências está em `CLAUDE.md`. No código, usar a classe `.pending` para sinalizar.
