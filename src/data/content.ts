@@ -30,6 +30,8 @@ export interface Person {
   image?: ImageMetadata;
   /** Texto alternativo do retrato (obrigatório ao preencher `image`). */
   imageAlt?: string;
+  /** `object-position` do recorte do retrato (padrão definido em Catadores.astro). */
+  imagePosition?: string;
   demo?: boolean;
 }
 
@@ -167,6 +169,8 @@ export interface CollectionPoint {
   mapUrl?: string;
   image?: ImageMetadata;
   imageAlt?: string;
+  /** `object-position` do recorte da foto (padrão: centro). */
+  imagePosition?: string;
   /** `true` = ponto FICTÍCIO de demonstração. */
   demo?: boolean;
 }

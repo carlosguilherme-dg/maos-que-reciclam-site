@@ -22,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="bridge">
       <div class="bridge__ring">
         <div class="bridge__photo">
-          <Photo {...media.hands} />
+          <Photo {...media.hands} sizes="260px" />
         </div>
         <span class="bridge__dot" aria-hidden="true"></span>
       </div>
@@ -66,6 +66,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   hint="foto com autorização de uso de imagem"
                   image={person.image}
                   alt={person.imageAlt}
+                  position={person.imagePosition ?? '50% 6%'}
+                  sizes="(min-width: 860px) 45vw, 100vw"
                 />
                 <span class="slide__count">
                   {pad(i + 1)} / {pad(total)}

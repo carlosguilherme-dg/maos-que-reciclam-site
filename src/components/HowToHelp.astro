@@ -52,7 +52,14 @@ const whatsapp = channels.find((channel) => channel.id === 'whatsapp');
           active.collectionPoints.map((point) => (
             <article class="point" aria-labelledby={point.id}>
               <div class="point__photo">
-                <Photo label="FOTO" hint="ponto de coleta" image={point.image} alt={point.imageAlt} />
+                <Photo
+                  label="FOTO"
+                  hint="ponto de coleta"
+                  image={point.image}
+                  alt={point.imageAlt}
+                  position={point.imagePosition}
+                  sizes="(min-width: 860px) 45vw, 100vw"
+                />
               </div>
               <div class="point__top">
                 <span class="point__icon" aria-hidden="true">

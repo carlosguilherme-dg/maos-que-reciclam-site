@@ -78,6 +78,8 @@ Arquivos novos vão em `src/assets/images/` e são ligados nos dados; o componen
 
 Antes de publicar, confira que `demoMode` em `src/data/site.ts` está **desligado** e que nenhum perfil ou ponto fictício restou.
 
+> As imagens de `src/assets/demo/` são **temporárias** (geradas por IA, só para a demonstração) e serão substituídas pelas fotografias coletadas conforme este checklist. Apague a pasta antes de publicar.
+
 ## Checklist rápido
 
 - [ ] Hero (3:2)

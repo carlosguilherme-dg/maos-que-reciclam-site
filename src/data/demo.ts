@@ -1,4 +1,5 @@
 import type { ContentSet, CollectionPoint, Indicator, Person } from './content';
+import { demoAssets } from './media';
 
 /**
  * CONTEÚDO DEMONSTRATIVO — TUDO AQUI É FICTÍCIO.
@@ -14,12 +15,14 @@ import type { ContentSet, CollectionPoint, Indicator, Person } from './content';
 
 /**
  * Perfis fictícios. Só o primeiro nome, sempre com `demo: true`.
- * Para exibir retrato, importe o arquivo de `src/assets` (ex.: `import maria from
- * '../assets/images/maria.jpg'`) e preencha `image` + `imageAlt`; nada mais precisa mudar.
+ * Os retratos são imagens demonstrativas geradas por IA (`portraits`, src/data/demoAssets.ts); a
+ * ligação nome ↔ retrato é só demonstrativa. Para exibir retrato real (já autorizado), importe o
+ * arquivo de `src/assets/images` e preencha `image` + `imageAlt` no registro em `content.ts`.
  */
 const demoPeople: readonly Person[] = [
   {
     name: 'Maria',
+    ...demoAssets?.portraits.maria,
     role: 'Catadora · triagem',
     quote: 'Trabalho com reciclagem há muito tempo e ainda aprendo algo novo em cada material que passa pelas minhas mãos.',
     story:
@@ -28,6 +31,7 @@ const demoPeople: readonly Person[] = [
   },
   {
     name: 'José',
+    ...demoAssets?.portraits.jose,
     role: 'Catador · coleta',
     quote: 'A renda que vem do meu trabalho me deixa planejar o mês com mais tranquilidade.',
     story:
@@ -36,6 +40,7 @@ const demoPeople: readonly Person[] = [
   },
   {
     name: 'Lúcia',
+    ...demoAssets?.portraits.lucia,
     role: 'Catadora · organização dos lotes',
     quote: 'Tenho orgulho do que faço. Sem o nosso trabalho, muita coisa simplesmente não voltaria a ser útil.',
     story:
@@ -44,6 +49,7 @@ const demoPeople: readonly Person[] = [
   },
   {
     name: 'Antônio',
+    ...demoAssets?.portraits.antonio,
     role: 'Catador · associado',
     quote: 'Trabalhando junto, a gente faz mais e se sente mais respeitado.',
     story:
@@ -52,6 +58,7 @@ const demoPeople: readonly Person[] = [
   },
   {
     name: 'Rosângela',
+    ...demoAssets?.portraits.rosangela,
     role: 'Catadora · associada',
     quote: 'Meu desejo é que mais gente conheça o nosso trabalho e olhe para ele com respeito.',
     story:
@@ -63,7 +70,8 @@ const demoPeople: readonly Person[] = [
 /**
  * Pontos de coleta fictícios, com endereços obviamente ilustrativos. Sem `mapUrl` de propósito: o
  * botão "Abrir no mapa" continua indisponível. Os materiais aceitos seguem "a confirmar" para não
- * simular que a associação recebe determinados materiais.
+ * simular que a associação recebe determinados materiais. A imagem demonstrativa aparece em um só
+ * ponto; o outro mantém o placeholder.
  */
 const demoCollectionPoints: readonly CollectionPoint[] = [
   {
@@ -73,6 +81,7 @@ const demoCollectionPoints: readonly CollectionPoint[] = [
     hours: 'Seg–Sex · 8h–17h',
     materials: ['a confirmar'],
     mapUrl: undefined,
+    ...demoAssets?.collectionPointPhoto,
     demo: true,
   },
   {

@@ -21,10 +21,10 @@ import Photo from './Photo.astro';
   </div>
 
   <div class="hero__photo">
-    <Photo {...media.hero} loading="eager" />
+    <Photo {...media.hero} loading="eager" sizes="(min-width: 860px) 60vw, 100vw" />
     <!-- Arco do ciclo: CSS puro, não é cópia da logo. -->
     <div class="hero__arc" aria-hidden="true"><span></span></div>
-    <span class="pending hero__badge">Foto real a fornecer pela ONG</span>
+    {!media.hero.image && <span class="pending hero__badge">Foto real a fornecer pela ONG</span>}
   </div>
 </section>
 
