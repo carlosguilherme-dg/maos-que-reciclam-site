@@ -1,10 +1,12 @@
 ---
 /**
  * O que fazemos. Duas camadas no mesmo <section>:
- *  - [data-motion-static]: versão ESTÁTICA completa, fonte semântica e fallback (mobile < 860px,
- *    prefers-reduced-motion, sem JS ou falha do GSAP);
- *  - <FlowMotionStage>: palco animado (pin + scrub), aria-hidden, que só aparece quando o script
- *    marca a seção com data-motion="on". Conteúdo operacional real continua pendência.
+ *  - [data-motion-static]: versão ESTÁTICA completa, fonte semântica e fallback (prefers-reduced-
+ *    motion, sem JS ou falha do GSAP). Cada quadro ([data-motion-frame]) traz também uma camada
+ *    `overlay` (aria-hidden) que o scrollytelling mobile (< 860px, sem pin) anima com
+ *    data-motion="mobile";
+ *  - <FlowMotionStage>: palco animado do desktop (pin + scrub), aria-hidden, que só aparece quando
+ *    o script marca a seção com data-motion="on". Conteúdo operacional real continua pendência.
  */
 import { flowSteps } from '../data/content';
 import FlowScene from './FlowScene.astro';
@@ -26,8 +28,9 @@ import FlowMotionStage from './FlowMotionStage.astro';
       {
         flowSteps.map((step) => (
           <li class="step">
-            <div class="step__frame">
+            <div class="step__frame" data-motion-frame>
               <FlowScene progress={step.progress} label={step.label} />
+              <FlowScene progress={step.progress} overlay />
             </div>
             <div class="step__head">
               <span class="step__num">{step.num}</span>
@@ -41,8 +44,9 @@ import FlowMotionStage from './FlowMotionStage.astro';
     <span class="pending how__pending">Etapas e materiais ilustrativos — detalhes operacionais a confirmar</span>
 
     <div class="outro">
-      <div class="outro__ring">
+      <div class="outro__ring" data-motion-frame>
         <FlowScene progress={1} label="ciclo completo: o descarte volta a ser recurso" />
+        <FlowScene progress={1} overlay />
       </div>
       <p class="outro__text">O que parecia descarte volta a ser recurso.</p>
     </div>

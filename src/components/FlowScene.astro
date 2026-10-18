@@ -1,10 +1,12 @@
 ---
 /**
- * Cena "ciclo" (anel + peças genéricas). Dois modos, mesma geometria (src/lib/scenes.ts):
+ * Cena "ciclo" (anel + peças genéricas). Três modos, mesma geometria (src/lib/scenes.ts):
  *  - estático (padrão): quadro único em um dado `progress`, gerado no build;
  *  - `live`: TODOS os elementos existem no DOM (peças, nós, lotes, ponto dourado, texto final) e
  *    o script de scrollytelling só muda transform/opacity. Não é anunciado a leitores de tela
- *    (vive dentro de um palco aria-hidden); o quadro estático é a versão semântica.
+ *    (vive dentro de um palco aria-hidden); o quadro estático é a versão semântica;
+ *  - `overlay`: a mesma marcação live, aria-hidden, sobreposta a um quadro estático
+ *    ([data-motion-frame]) para o scrollytelling mobile. Invisível até data-motion="mobile".
  * As peças são formas ilustrativas: não representam materiais aceitos nem o processo real.
  */
 import { flowScene } from '../lib/scenes';
@@ -14,17 +16,21 @@ interface Props {
   /** Descrição para tecnologia assistiva (modo estático). */
   label?: string;
   live?: boolean;
+  overlay?: boolean;
 }
 
-const { progress = 0, label = '', live = false } = Astro.props;
+const { progress = 0, label = '', overlay = false } = Astro.props;
+const live = Astro.props.live || overlay;
 const scene = flowScene(progress);
 const show = (opacity: number) => live || opacity > 0.02;
 ---
 
 <div
-  class:list={['flow', { 'flow--live': live }]}
+  class:list={['flow', { 'flow--live': live, 'flow--overlay': overlay }]}
   role={live ? undefined : 'img'}
   aria-label={live ? undefined : `Ilustração do ciclo — ${label}`}
+  aria-hidden={overlay ? 'true' : undefined}
+  data-motion-live={overlay ? '' : undefined}
   style={`--deg:${scene.deg}deg`}
   data-flow-scene={live ? '' : undefined}
 >
@@ -287,5 +293,22 @@ const show = (opacity: number) => live || opacity > 0.02;
       background-color var(--duration-base) var(--ease-standard),
       color var(--duration-base) var(--ease-standard),
       transform var(--duration-base) var(--ease-standard);
+  }
+
+  /*
+   * Camada mobile: ocupa a mesma caixa do quadro estático. Sem will-change: até dois quadros se
+   * movem ao mesmo tempo e promover as peças de todos eles custaria mais memória do que economiza.
+   */
+  .flow--overlay {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  .flow--overlay .flow__piece,
+  .flow--overlay .flow__bale,
+  .flow--overlay .flow__bag,
+  .flow--overlay .flow__end {
+    will-change: auto;
   }
 </style>

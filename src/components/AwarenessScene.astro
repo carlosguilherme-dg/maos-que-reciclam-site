@@ -1,10 +1,13 @@
 ---
 /**
- * Cena de Conscientização (pilha de resíduos → reorganização por tipo). Dois modos, mesma
+ * Cena de Conscientização (pilha de resíduos → reorganização por tipo). Três modos, mesma
  * geometria (src/lib/scenes.ts):
  *  - estático (padrão): quadro 4:3 em um dado `progress`, gerado no build;
  *  - `live`: tela cheia (layout `wide`), todos os elementos no DOM; o script de scrollytelling só
- *    muda transform/opacity. Vive dentro de um palco aria-hidden: o HTML estático é a semântica.
+ *    muda transform/opacity. Vive dentro de um palco aria-hidden: o HTML estático é a semântica;
+ *  - `overlay`: marcação live no layout `compact`, aria-hidden, sobreposta a um quadro estático
+ *    ([data-motion-frame]) para o scrollytelling mobile. Mantém o fundo do quadro (`--d` do
+ *    `progress` dado): o escuro de "Fora é apenas outro lugar." vem do bloco estático.
  * Peças e rótulos de coluna são ilustrativos; a orientação de descarte vive no HTML ao redor.
  */
 import { awarenessScene } from '../lib/scenes';
@@ -14,30 +17,35 @@ interface Props {
   /** Descrição para tecnologia assistiva (modo estático). */
   label?: string;
   live?: boolean;
+  overlay?: boolean;
 }
 
 const COLUMN_LABELS = ['Papel', 'Plástico', 'Metal', 'Vidro'];
 const GROUP_LABELS = { dry: 'Recicláveis', organic: 'Orgânicos', waste: 'Rejeito' } as const;
 
-const { progress = 0, label = '', live = false } = Astro.props;
+const { progress = 0, label = '', live = false, overlay = false } = Astro.props;
 const scene = awarenessScene(progress, { layout: live ? 'wide' : 'compact' });
-const show = (opacity: number) => live || opacity > 0.02;
+/** Live e overlay: todos os elementos no DOM, com os ganchos do script. */
+const hooks = live || overlay;
+const show = (opacity: number) => hooks || opacity > 0.02;
 const vars = `--d:${scene.dark};--ground:${scene.groundY}%;--label-y:${scene.labelY}%;--iw:${scene.pieceWidth}`;
 ---
 
 <div
-  class:list={['scene', { 'scene--live': live }]}
-  role={live ? undefined : 'img'}
-  aria-label={live ? undefined : label}
+  class:list={['scene', { 'scene--live': live, 'scene--overlay': overlay }]}
+  role={hooks ? undefined : 'img'}
+  aria-label={hooks ? undefined : label}
+  aria-hidden={overlay ? 'true' : undefined}
   style={vars}
-  data-awareness-scene={live ? '' : undefined}
+  data-awareness-scene={hooks ? '' : undefined}
+  data-motion-live={overlay ? '' : undefined}
 >
   <div class="scene__ground"></div>
   {
     scene.columns.map(
       (col) =>
         show(col.opacity) && (
-          <span class="scene__col" style={`--x:${col.x}%;--o:${col.opacity}`} data-awareness-col={live ? '' : undefined}>
+          <span class="scene__col" style={`--x:${col.x}%;--o:${col.opacity}`} data-awareness-col={hooks ? '' : undefined}>
             {COLUMN_LABELS[col.index]}
           </span>
         ),
@@ -50,7 +58,7 @@ const vars = `--d:${scene.dark};--ground:${scene.groundY}%;--label-y:${scene.lab
           <div
             class:list={['scene__group', { 'scene__group--hi': group.highlight }]}
             style={`--left:${group.left}%;--w:${group.width}%;--top:${group.top}%;--o:${group.opacity}`}
-            data-awareness-group={live ? '' : undefined}
+            data-awareness-group={hooks ? '' : undefined}
           >
             <span class="scene__rule" />
             <span>{GROUP_LABELS[group.key]}</span>
@@ -63,7 +71,7 @@ const vars = `--d:${scene.dark};--ground:${scene.groundY}%;--label-y:${scene.lab
       <div
         class={`scene__piece scene__piece--${piece.kind}`}
         style={`--x:${piece.x}%;--y:${piece.y}%;--r:${piece.rot}deg;--o:${piece.opacity}`}
-        data-awareness-piece={live ? '' : undefined}
+        data-awareness-piece={hooks ? '' : undefined}
       />
     ))
   }
@@ -227,5 +235,18 @@ const vars = `--d:${scene.dark};--ground:${scene.groundY}%;--label-y:${scene.lab
     top: 0;
     transform: none;
     will-change: transform, opacity;
+  }
+
+  /* Camada mobile: mesma caixa e mesmo fundo do quadro estático; só as peças passam a transform. */
+  .scene--overlay {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  .scene--overlay .scene__piece {
+    left: 0;
+    top: 0;
+    transform: none;
   }
 </style>

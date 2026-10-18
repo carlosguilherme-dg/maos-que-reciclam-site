@@ -31,4 +31,4 @@ Ver "Princípios visuais" em `CLAUDE.md`. Paleta e tipografia aprovadas, em `src
 Nenhum número, endereço, ponto de coleta, telefone, PIX, parceiro, material aceito ou detalhe operacional pode ser apresentado como definitivo sem confirmação da ONG. A lista de pendências está em `CLAUDE.md`. No código, usar a classe `.pending` para sinalizar.
 
 ## Estado atual
-Todas as seções implementadas visualmente (desktop e mobile) a partir do protótipo aprovado, com conteúdo estrutural/mocks marcados como pendentes. Scrollytelling de "O que fazemos" e "Conscientização" implementado (GSAP pin + scrub, desktop >= 860px), com a versão estática como fallback obrigatório. Sem imagens reais, vídeo real, backend ou integrações.
+Todas as seções implementadas visualmente (desktop e mobile) a partir do protótipo aprovado, com conteúdo estrutural/mocks marcados como pendentes. Scrollytelling de "O que fazemos" e "Conscientização" implementado (GSAP pin + scrub no desktop >= 860px; motion leve sem pin abaixo disso), com a versão estática como fallback obrigatório (reduced-motion, sem JS). Sem imagens reais, vídeo real, backend ou integrações.

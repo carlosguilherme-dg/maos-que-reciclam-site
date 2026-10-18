@@ -11,24 +11,19 @@ import { all, classCache, scaleSetter, segment, setter } from './shared';
 /** Distância de scroll do pin, em alturas do palco (~4 telas no total com o próprio palco). */
 const SCROLL_SCREENS = 3.2;
 
-export function enableFlowScene(): (() => void) | null {
-  const section = document.getElementById('o-que-fazemos');
-  const pin = section?.querySelector<HTMLElement>(':scope > .motion');
-  const scene = pin?.querySelector<HTMLElement>('[data-flow-scene]');
-  if (!section || !pin || !scene) return null;
-
+/**
+ * Liga um FlowScene `live` (o do palco desktop ou a camada `overlay` de um quadro mobile) à
+ * geometria de flowScene(): queries e setters uma vez; `render` só escreve transform/opacity e
+ * troca a classe de um nó quando o estado dele muda.
+ */
+export function bindFlowScene(scene: HTMLElement) {
   const pieces = all<HTMLElement>(scene, '[data-flow-piece]');
   const bales = all<HTMLElement>(scene, '[data-flow-bale]');
   const nodes = all<HTMLElement>(scene, '[data-flow-node]');
   const traveler = scene.querySelector<HTMLElement>('[data-flow-traveler]');
   const bag = scene.querySelector<HTMLElement>('[data-flow-bag]');
   const end = scene.querySelector<HTMLElement>('[data-flow-end]');
-  const steps = all<HTMLElement>(pin, '[data-flow-step]');
-  const main = pin.querySelector<HTMLElement>('[data-flow-main]');
-  const outro = pin.querySelector<HTMLElement>('[data-flow-outro]');
-  const sceneWrap = pin.querySelector<HTMLElement>('[data-flow-scene-wrap]');
-  const bar = pin.querySelector<HTMLElement>('[data-flow-bar]');
-  if (!traveler || !bag || !end || !main || !outro || !sceneWrap || !bar) return null;
+  if (!traveler || !bag || !end) return null;
 
   // Origem: o centro de cada peça/lote fica em (0,0) e é movido por x/y em px.
   gsap.set([...pieces, ...bales], { xPercent: -50, yPercent: -50 });
@@ -44,27 +39,19 @@ export function enableFlowScene(): (() => void) | null {
   const travelerOpacity = setter(traveler, 'opacity');
   const bagOpacity = setter(bag, 'opacity');
   const endOpacity = setter(end, 'opacity');
-  const mainOpacity = setter(main, 'opacity');
-  const mainY = setter(main, 'y', 'px');
-  const outroOpacity = setter(outro, 'opacity');
-  const outroY = setter(outro, 'y', 'px');
-  const wrapScale = scaleSetter(sceneWrap);
-  const barScale = setter(bar, 'scaleX');
-
   const nodeState = nodes.map(() => '');
-  const stepCurrent = steps.map((el) => classCache(el, 'is-current'));
-  const stepDone = steps.map((el) => classCache(el, 'is-done'));
 
   let width = 1;
   let height = 1;
 
-  const controller: SceneController = {
+  return {
     measure() {
       width = scene.clientWidth || 1;
       height = scene.clientHeight || 1;
     },
 
-    render(progress) {
+    /** Desenha o quadro do progresso 0–1 e devolve a cena calculada. */
+    render(progress: number) {
       const s = flowScene(progress, { round: false });
       // Ao fechar o ciclo, as últimas peças/lotes que saem da cena somem por completo (sem restos
       // semitransparentes na borda do anel).
@@ -89,15 +76,67 @@ export function enableFlowScene(): (() => void) | null {
       // O ponto dourado fica no topo ao fechar o ciclo (continuidade com o círculo de Catadores).
       travelerOpacity(progress > 0.002 ? 1 : 0);
 
-      let current = -1;
       s.nodes.forEach((node, k) => {
-        if (node.state === 'active') current = k;
         if (nodeState[k] !== node.state) {
           nodeState[k] = node.state;
           nodes[k].classList.remove('flow__node--idle', 'flow__node--active', 'flow__node--done');
           nodes[k].classList.add(`flow__node--${node.state}`);
         }
       });
+      return s;
+    },
+
+    /**
+     * Desfaz o que `render` escreveu. Limpa só transform/opacity: o `style` de cada elemento
+     * também guarda as variáveis do quadro gerado no build, que precisam continuar lá.
+     */
+    reset() {
+      gsap.set([...pieces, ...bales, traveler], { clearProps: 'transform,opacity' });
+      gsap.set([bag, end], { clearProps: 'opacity' });
+      scene.style.removeProperty('--deg');
+      nodes.forEach((node, k) => {
+        node.classList.remove('flow__node--active', 'flow__node--done');
+        node.classList.add('flow__node--idle');
+        nodeState[k] = '';
+      });
+    },
+  };
+}
+
+export type FlowSceneView = NonNullable<ReturnType<typeof bindFlowScene>>;
+
+export function enableFlowScene(): (() => void) | null {
+  const section = document.getElementById('o-que-fazemos');
+  const pin = section?.querySelector<HTMLElement>(':scope > .motion');
+  const scene = pin?.querySelector<HTMLElement>('[data-flow-scene]');
+  if (!section || !pin || !scene) return null;
+
+  const steps = all<HTMLElement>(pin, '[data-flow-step]');
+  const main = pin.querySelector<HTMLElement>('[data-flow-main]');
+  const outro = pin.querySelector<HTMLElement>('[data-flow-outro]');
+  const sceneWrap = pin.querySelector<HTMLElement>('[data-flow-scene-wrap]');
+  const bar = pin.querySelector<HTMLElement>('[data-flow-bar]');
+  if (!main || !outro || !sceneWrap || !bar) return null;
+  const view = bindFlowScene(scene);
+  if (!view) return null;
+
+  const mainOpacity = setter(main, 'opacity');
+  const mainY = setter(main, 'y', 'px');
+  const outroOpacity = setter(outro, 'opacity');
+  const outroY = setter(outro, 'y', 'px');
+  const wrapScale = scaleSetter(sceneWrap);
+  const barScale = setter(bar, 'scaleX');
+
+  const stepCurrent = steps.map((el) => classCache(el, 'is-current'));
+  const stepDone = steps.map((el) => classCache(el, 'is-done'));
+
+  const controller: SceneController = {
+    measure: view.measure,
+
+    render(progress) {
+      const s = view.render(progress);
+
+      const current = s.nodes.findIndex((node) => node.state === 'active');
       steps.forEach((_, k) => {
         stepCurrent[k](k === current);
         stepDone[k](s.nodes[k].state === 'done');
@@ -115,16 +154,8 @@ export function enableFlowScene(): (() => void) | null {
     },
 
     reset() {
-      gsap.set(
-        [...pieces, ...bales, traveler, bag, end, main, outro, sceneWrap, bar],
-        { clearProps: 'all' },
-      );
-      scene.style.removeProperty('--deg');
-      nodes.forEach((node, k) => {
-        node.classList.remove('flow__node--active', 'flow__node--done');
-        node.classList.add('flow__node--idle');
-        nodeState[k] = '';
-      });
+      view.reset();
+      gsap.set([main, outro, sceneWrap, bar], { clearProps: 'all' });
       steps.forEach((_, k) => {
         stepCurrent[k](false);
         stepDone[k](false);

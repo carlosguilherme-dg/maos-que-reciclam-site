@@ -1,11 +1,15 @@
 /**
  * Motor do scrollytelling (GSAP + ScrollTrigger). Carregado sob demanda por ./index.ts, por isso
  * o GSAP vira um chunk separado que só entra quando as duas cenas realmente serão animadas.
+ * Dois modos, cada um num ramo de gsap.matchMedia():
+ *  - desktop (>= 860px): palcos fixados com pin + scrub (./flow.ts, ./awareness.ts, ./pin.ts);
+ *  - mobile (< 860px): sem pin, cada quadro estático anima localmente (./mobile.ts).
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { enableAwarenessScene } from './awareness';
 import { enableFlowScene } from './flow';
+import { enableMobileAwareness, enableMobileFlow } from './mobile';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,6 +37,18 @@ function keepAnchored(change: () => void) {
   if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
 }
 
+/** Fontes e recursos tardios (imagens) ainda mudam alturas até aqui. */
+const pageSettled = () =>
+  Promise.all([
+    document.fonts?.ready,
+    document.readyState === 'complete' ? null : new Promise((done) => addEventListener('load', done, { once: true })),
+  ]);
+
+export interface MotionQueries {
+  desktop: string;
+  mobile: string;
+}
+
 interface InitOptions {
   /** O visitante ainda não interagiu? Só então o destino do #hash é reaplicado. */
   restoreHash: () => boolean;
@@ -40,15 +56,17 @@ interface InitOptions {
   onSettled: () => void;
 }
 
-export function initScrollytelling(query: string, { restoreHash, onSettled }: InitOptions) {
+export function initScrollytelling(queries: MotionQueries, { restoreHash, onSettled }: InitOptions) {
   if (started) return; // o registro e o matchMedia existem uma única vez
   started = true;
   let firstRun = true;
+  const mm = gsap.matchMedia();
 
   // matchMedia cria/destrói a experiência quando a condição muda (resize pelo breakpoint de
-  // 860px ou prefers-reduced-motion em runtime). A função devolvida é o cleanup: mata os
-  // ScrollTriggers, remove pin-spacers, limpa estilos inline e devolve a versão estática.
-  gsap.matchMedia().add(query, () => {
+  // 860px ou prefers-reduced-motion em runtime); ao trocar de modo, o ramo que deixou de valer é
+  // desfeito ANTES de o outro começar. A função devolvida é o cleanup: mata os ScrollTriggers,
+  // remove pin-spacers, limpa estilos inline e devolve a versão estática.
+  mm.add(queries.desktop, () => {
     const cleanups: Array<() => void> = [];
 
     keepAnchored(() => {
@@ -74,10 +92,7 @@ export function initScrollytelling(query: string, { restoreHash, onSettled }: In
       };
       toHash();
       ScrollTrigger.addEventListener('refresh', toHash);
-      Promise.all([
-        document.fonts?.ready,
-        document.readyState === 'complete' ? null : new Promise((done) => addEventListener('load', done, { once: true })),
-      ]).then(() => {
+      pageSettled().then(() => {
         ScrollTrigger.refresh();
         setTimeout(() => {
           ScrollTrigger.removeEventListener('refresh', toHash);
@@ -90,5 +105,28 @@ export function initScrollytelling(query: string, { restoreHash, onSettled }: In
     firstRun = false;
 
     return () => keepAnchored(() => cleanups.reverse().forEach((cleanup) => cleanup()));
+  });
+
+  // Mobile: sem pin e sem mudança de layout, então não há compensação de scroll nem reaplicação
+  // do #hash (o navegador já leva à âncora certa; só o scroll suave fica de fora até assentar).
+  mm.add(queries.mobile, () => {
+    const cleanups: Array<() => void> = [];
+    const disposeAll = () => cleanups.reverse().forEach((cleanup) => cleanup());
+    try {
+      for (const enable of [enableMobileFlow, enableMobileAwareness]) {
+        const cleanup = enable();
+        if (cleanup) cleanups.push(cleanup);
+      }
+    } catch (error) {
+      disposeAll();
+      throw error;
+    }
+    if (cleanups.length === 0) return;
+    ScrollTrigger.refresh();
+    pageSettled().then(() => {
+      ScrollTrigger.refresh();
+      onSettled();
+    });
+    return disposeAll;
   });
 }

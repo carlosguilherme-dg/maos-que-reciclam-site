@@ -422,3 +422,25 @@ ol {
   transform: scaleX(0);
   transform-origin: left;
 }
+
+/*
+ * Scrollytelling mobile (< 860px, no-preference): sem pin e sem mudar o layout. Cada quadro
+ * estático ([data-motion-frame]) traz uma camada live ([data-motion-live], aria-hidden) que só
+ * aparece quando o script marca a seção com data-motion="mobile". O quadro estático continua no
+ * lugar (dá a altura e a descrição acessível), apenas transparente.
+ */
+[data-motion-live] {
+  display: none;
+}
+
+[data-motion='mobile'] [data-motion-frame] {
+  position: relative;
+}
+
+[data-motion='mobile'] [data-motion-live] {
+  display: block;
+}
+
+[data-motion='mobile'] [data-motion-frame] > :not([data-motion-live]) {
+  opacity: 0;
+}

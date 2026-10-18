@@ -8,7 +8,7 @@
  * guia e passagem para as ações (que continuam em HTML normal depois do palco).
  */
 import { gsap } from 'gsap';
-import { awarenessScene } from '../../lib/scenes';
+import { awarenessScene, type AwarenessOptions } from '../../lib/scenes';
 import { pinScene, type SceneController } from './pin';
 import { all, classCache, clamp01, scaleSetter, setter } from './shared';
 
@@ -18,6 +18,63 @@ const SCROLL_SCREENS = 5.2;
 /** Janela de visibilidade de um painel: entra em ~2% de progresso e sai em ~2%. */
 const windowOf = (p: number, from: number, to: number) =>
   Math.min(clamp01((p - from) / 0.02), clamp01((to - p) / 0.02));
+
+/**
+ * Liga um AwarenessScene com ganchos (o `live` do palco desktop, layout `wide`, ou a camada
+ * `overlay` de um quadro mobile, layout `compact`) à geometria de awarenessScene(): queries e
+ * setters uma vez; `render` só escreve transform/opacity.
+ */
+export function bindAwarenessScene(scene: HTMLElement, layout: AwarenessOptions['layout']) {
+  const pieces = all<HTMLElement>(scene, '[data-awareness-piece]');
+  const columns = all<HTMLElement>(scene, '[data-awareness-col]');
+  const groups = all<HTMLElement>(scene, '[data-awareness-group]');
+
+  gsap.set(pieces, { xPercent: -50, yPercent: -50 });
+
+  const pieceSetters = pieces.map((el) => ({
+    x: setter(el, 'x', 'px'),
+    y: setter(el, 'y', 'px'),
+    rotation: setter(el, 'rotation', 'deg'),
+    opacity: setter(el, 'opacity'),
+  }));
+  const columnOpacity = columns.map((el) => setter(el, 'opacity'));
+  const groupOpacity = groups.map((el) => setter(el, 'opacity'));
+
+  let width = 1;
+  let height = 1;
+
+  return {
+    measure() {
+      width = scene.clientWidth || 1;
+      height = scene.clientHeight || 1;
+    },
+
+    /** Desenha o quadro do progresso 0–1 e devolve a cena calculada. */
+    render(p: number) {
+      const s = awarenessScene(p, { layout, round: false });
+
+      s.pieces.forEach((piece, i) => {
+        const set = pieceSetters[i];
+        set.x((piece.x * width) / 100);
+        set.y((piece.y * height) / 100);
+        set.rotation(piece.rot);
+        set.opacity(piece.opacity);
+      });
+      s.columns.forEach((col) => columnOpacity[col.index](col.opacity));
+      s.groups.forEach((group, i) => groupOpacity[i](group.opacity));
+      return s;
+    },
+
+    /**
+     * Desfaz o que `render` escreveu. Limpa só transform/opacity: o `style` de colunas e grupos
+     * guarda a posição (variáveis do build), que precisa sobreviver a um ciclo desliga/liga.
+     */
+    reset() {
+      gsap.set(pieces, { clearProps: 'transform,opacity' });
+      gsap.set([...columns, ...groups], { clearProps: 'opacity' });
+    },
+  };
+}
 
 export function enableAwarenessScene(): (() => void) | null {
   const section = document.getElementById('conscientizacao');
@@ -29,9 +86,6 @@ export function enableAwarenessScene(): (() => void) | null {
   const bar = pin?.querySelector<HTMLElement>('[data-awareness-bar]');
   if (!section || !pin || !scene || !stage || !darkLayer || !stinger || !bar) return null;
 
-  const pieces = all<HTMLElement>(scene, '[data-awareness-piece]');
-  const columns = all<HTMLElement>(scene, '[data-awareness-col]');
-  const groups = all<HTMLElement>(scene, '[data-awareness-group]');
   const chapters = all<HTMLElement>(pin, '[data-awareness-chapter]');
   const dots = all<HTMLElement>(pin, '[data-awareness-dot]');
   const panel = (name: string) => pin.querySelector<HTMLElement>(`[data-awareness-panel="${name}"]`);
@@ -45,17 +99,8 @@ export function enableAwarenessScene(): (() => void) | null {
   };
   if (Object.values(panelEls).some((el) => !el)) return null;
   const panels = panelEls as Record<keyof typeof panelEls, HTMLElement>;
+  const view = bindAwarenessScene(scene, 'wide');
 
-  gsap.set(pieces, { xPercent: -50, yPercent: -50 });
-
-  const pieceSetters = pieces.map((el) => ({
-    x: setter(el, 'x', 'px'),
-    y: setter(el, 'y', 'px'),
-    rotation: setter(el, 'rotation', 'deg'),
-    opacity: setter(el, 'opacity'),
-  }));
-  const columnOpacity = columns.map((el) => setter(el, 'opacity'));
-  const groupOpacity = groups.map((el) => setter(el, 'opacity'));
   const darkOpacity = setter(darkLayer, 'opacity');
   const stingerOpacity = setter(stinger, 'opacity');
   const stingerScale = scaleSetter(stinger);
@@ -70,32 +115,16 @@ export function enableAwarenessScene(): (() => void) | null {
   const chapterCurrent = chapters.map((el) => classCache(el, 'is-current'));
   const dotOn = dots.map((el) => classCache(el, 'is-on'));
 
-  let width = 1;
-  let height = 1;
-
   const showPanel = (key: keyof typeof panels, opacity: number) => {
     panelSetters[key].opacity(opacity);
     panelSetters[key].y((1 - opacity) * 18);
   };
 
   const controller: SceneController = {
-    measure() {
-      width = scene.clientWidth || 1;
-      height = scene.clientHeight || 1;
-    },
+    measure: view.measure,
 
     render(p) {
-      const s = awarenessScene(p, { layout: 'wide', round: false });
-
-      s.pieces.forEach((piece, i) => {
-        const set = pieceSetters[i];
-        set.x((piece.x * width) / 100);
-        set.y((piece.y * height) / 100);
-        set.rotation(piece.rot);
-        set.opacity(piece.opacity);
-      });
-      s.columns.forEach((col) => columnOpacity[col.index](col.opacity));
-      s.groups.forEach((group, i) => groupOpacity[i](group.opacity));
+      const s = view.render(p);
 
       // Único momento escuro: a camada verde sobe e desce só com opacity; a tinta clara é
       // alternada uma vez ao passar de 50%.
@@ -124,10 +153,8 @@ export function enableAwarenessScene(): (() => void) | null {
     },
 
     reset() {
-      gsap.set(
-        [...pieces, ...columns, ...groups, ...Object.values(panels), darkLayer, stinger, bar],
-        { clearProps: 'all' },
-      );
+      view.reset();
+      gsap.set([...Object.values(panels), darkLayer, stinger, bar], { clearProps: 'all' });
       [sceneDark, stageDark, pinDark, ...chapterCurrent, ...dotOn].forEach((set) => set(false));
     },
   };
