@@ -1,6 +1,7 @@
 ---
 import { sections, site } from '../data/site';
-import { channels, legal } from '../data/content';
+import { channels } from '../data/content';
+import { institution } from '../data/verified';
 import Lockup from './Lockup.astro';
 
 const year = new Date().getFullYear();
@@ -11,18 +12,39 @@ const year = new Date().getFullYear();
     <div class="site-footer__grid">
       <div class="site-footer__brand">
         <Lockup tone="dark" />
-        <p>Associação de catadores e recicladores de Uberlândia — MG.</p>
+        <p>{institution.organizationType} de catadores e recicladores de {institution.locationDisplay}.</p>
       </div>
 
       <section class="site-footer__col" aria-labelledby="rodape-institucional">
         <h2 id="rodape-institucional" class="site-footer__heading">Institucional</h2>
-        <ul>
-          <li>Razão social: {legal.legalName}</li>
-          <li>CNPJ: {legal.cnpj}</li>
-          <li>Uberlândia — MG</li>
-          <li>{legal.transparency}: [a confirmar]</li>
-        </ul>
-        <p class="pending">Dados institucionais a confirmar pela ONG</p>
+        <dl class="site-footer__facts">
+          <div>
+            <dt>Razão social</dt>
+            <dd>{institution.legalName}</dd>
+          </div>
+          <div>
+            <dt>CNPJ</dt>
+            <dd>{institution.cnpj}</dd>
+          </div>
+          <div>
+            <dt>Formalização</dt>
+            <dd>
+              <time datetime={institution.formalizedAt}>{institution.formalizedDisplay}</time>
+            </dd>
+          </div>
+          <div>
+            <dt>{institution.presidentRole}</dt>
+            <dd>{institution.presidentName}</dd>
+          </div>
+          <div>
+            <dt>Local</dt>
+            <dd>{institution.locationDisplay}</dd>
+          </div>
+          <div>
+            <dt>Transparência</dt>
+            <dd><span class="pending">Área de transparência a estruturar</span></dd>
+          </div>
+        </dl>
       </section>
 
       <nav class="site-footer__col" aria-labelledby="rodape-navegacao">
@@ -104,6 +126,21 @@ const year = new Date().getFullYear();
   .site-footer__col .button {
     justify-self: start;
     margin-top: 0.75rem;
+  }
+
+  .site-footer__facts {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .site-footer__facts dt {
+    font-size: var(--text-xs);
+  }
+
+  .site-footer__facts dd {
+    margin: 0;
+    color: var(--color-on-dark);
   }
 
   .site-footer__heading {

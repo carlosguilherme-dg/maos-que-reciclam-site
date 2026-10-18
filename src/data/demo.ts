@@ -1,5 +1,6 @@
 import type { ContentSet, CollectionPoint, Indicator, Person } from './content';
 import { demoAssets } from './media';
+import { institution } from './verified';
 
 /**
  * CONTEÚDO DEMONSTRATIVO — TUDO AQUI É FICTÍCIO.
@@ -112,6 +113,6 @@ export const demoContent: ContentSet = {
   notes: {
     points: 'Pontos demonstrativos · endereços fictícios, materiais a confirmar',
     indicators: 'Dados demonstrativos · exemplo visual, não são números da ONG',
-    timeline: 'Linha do tempo demonstrativa · marcos a validar com a associação (só a formalização em 2025 foi informada)',
+    timeline: `Formalização em ${institution.formalizedDisplay} confirmada · demais marcos demonstrativos, a validar com a associação`,
   },
 };

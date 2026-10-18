@@ -1,13 +1,41 @@
 /**
- * Dados PÚBLICOS E VERIFICÁVEIS (não dependem da ONG e NÃO são demonstrativos).
+ * Dados VERIFICADOS (reais, nunca demonstrativos): institucionais confirmados pela ONG
+ * (`institution`) e públicos verificáveis (números nacionais, abaixo).
  *
- * Cada dado traz valor, significado, ano-base e fonte juntos, para que uma atualização futura troque
+ * Cada estatística traz valor, significado, ano-base e fonte juntos, para que uma atualização futura troque
  * um único objeto. Os significados abaixo seguem a definição da fonte: não os reescreva de modo que
  * mudem o que o número mede. Os componentes só leem este arquivo (fallback estático e palco animado
  * usam exatamente os mesmos objetos): nada é buscado em tempo de execução.
  *
  * `sourceUrl`: só páginas ou documentos oficiais em domínio gov.br.
  */
+
+/**
+ * Dados institucionais CONFIRMADOS pela organização. Fonte única: razão social, CNPJ, formalização,
+ * presidente e município vêm só daqui (rodapé, "Quem somos", linha do tempo). Aparecem como reais
+ * com ou sem `demoMode` e nunca levam `.pending` nem marca de demo.
+ *
+ * `publicName` é a marca e continua exatamente "Mãos que Reciclam" ("ONG" qualifica a organização,
+ * não faz parte do nome; "Brasil" também não). Não inclua aqui endereço, telefone, e-mail ou
+ * natureza jurídica enquanto não forem confirmados.
+ */
+export const institution = {
+  publicName: 'Mãos que Reciclam',
+  /** Como a organização se apresenta ao público. */
+  organizationType: 'ONG',
+  legalName: 'Associação dos Catadores e Recicladores Mãos que Reciclam',
+  cnpj: '62.629.333/0001-31',
+  /** Data oficial de formalização: ISO, exibição curta (rodapé, linha do tempo) e por extenso (texto corrido). */
+  formalizedAt: '2025-09-09',
+  formalizedDisplay: '09/09/2025',
+  formalizedLong: '9 de setembro de 2025',
+  presidentName: '[nome removido]',
+  presidentRole: 'Presidente',
+  city: 'Uberlândia',
+  state: 'MG',
+  /** Município como exibido no site (mesma grafia do eyebrow e do rodapé). */
+  locationDisplay: 'Uberlândia — MG',
+} as const;
 
 export interface VerifiedStat {
   /** Valor em destaque, já formatado em pt-BR (ex.: "78,2"). */

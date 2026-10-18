@@ -1,17 +1,19 @@
 import type { ImageMetadata } from 'astro';
+import { institution } from './verified';
 
 /**
  * Conteúdo estrutural e PENDENTE de confirmação da ONG.
  *
  * Os dados do site vivem em três camadas:
- *  - `verified.ts`: dados públicos verificáveis (ex.: números nacionais), com fonte e ano;
+ *  - `verified.ts`: dados verificados e reais: institucionais confirmados pela ONG (`institution`:
+ *    razão social, CNPJ, formalização, presidente) e públicos (números nacionais, com fonte e ano);
  *  - `demo.ts`: conteúdo FICTÍCIO de demonstração, usado só com `demoMode` ligado (ver `site.ts`);
  *  - este arquivo: estrutura e placeholders ainda pendentes. `pendingContent` (no fim) é o que o
  *    site exibe com `demoMode` desligado.
  * Os componentes não escolhem entre elas: leem `active` (`active.ts`).
  *
- * Nada aqui é informação confirmada pela ONG além do que `CLAUDE.md` registra como fato
- * (associação de catadores e recicladores, Uberlândia/MG, formalizada em 2025). Valores entre
+ * Nada aqui é informação confirmada pela ONG além dos fatos de `institution` (`verified.ts`) que a
+ * linha do tempo e as notas abaixo citam. Valores entre
  * colchetes, "XX", "Pessoa 0N" e textos "provisórios" são placeholders: substitua-os quando a ONG
  * confirmar. Onde um destino real (URL) ainda não existe, o campo fica `undefined` e a interface
  * mostra o item como pendente em vez de um link.
@@ -45,7 +47,7 @@ export interface Indicator {
 
 export const timeline = [
   { when: 'Antes de 2025', what: 'Trabalho coletivo entre catadores.', mark: 'past' },
-  { when: '2025', what: 'Formalização da associação.', mark: 'now' },
+  { when: institution.formalizedDisplay, what: 'Formalização da associação.', mark: 'now' },
   { when: 'Hoje', what: 'Rede de catadores e famílias apoiadas.', mark: 'past' },
   { when: 'O futuro', what: 'Mais reconhecimento, estrutura e oportunidades.', mark: 'future' },
 ] as const;
@@ -207,13 +209,6 @@ export const channels: readonly Channel[] = [
   { id: 'email', label: 'E-mail', display: 'Contato a confirmar', href: undefined },
 ];
 
-/** Dados institucionais: todos pendentes de confirmação oficial pela ONG. */
-export const legal = {
-  legalName: '[a confirmar]',
-  cnpj: '[a confirmar]',
-  transparency: 'Transparência',
-} as const;
-
 /**
  * Blocos que mudam entre o modo pendente (este arquivo) e o modo demonstração (`demo.ts`).
  * Só `active.ts` escolhe entre os dois conjuntos; os componentes leem `active`.
@@ -237,6 +232,6 @@ export const pendingContent: ContentSet = {
   notes: {
     points: 'Pontos, endereços e materiais a confirmar',
     indicators: 'Números a confirmar — nenhum valor foi estimado',
-    timeline: 'Linha do tempo provisória — marcos a confirmar (só a formalização em 2025 foi informada)',
+    timeline: `Formalização em ${institution.formalizedDisplay} confirmada · demais marcos a validar`,
   },
 };

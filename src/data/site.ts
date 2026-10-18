@@ -26,7 +26,7 @@ export const demoBadgeLabel = 'Protótipo · conteúdo demonstrativo';
 export const site = {
   name: 'Mãos que Reciclam',
   description:
-    'Associação de catadores e recicladores de Uberlândia (MG): reciclagem, valorização profissional e conscientização.',
+    'ONG de catadores e recicladores de Uberlândia (MG): reciclagem, valorização profissional e conscientização.',
   locale: 'pt-BR',
   /** Rótulo e destino do CTA principal ("Quero ajudar"). */
   cta: { label: 'Quero ajudar', href: '#como-ajudar' },

@@ -2,6 +2,7 @@
 import { pillars, timeline } from '../data/content';
 import { active } from '../data/active';
 import { media } from '../data/media';
+import { institution } from '../data/verified';
 import Photo from './Photo.astro';
 ---
 
@@ -13,15 +14,20 @@ import Photo from './Photo.astro';
         <h2 id="quem-somos-titulo">Uma história construída por quem vive a reciclagem.</h2>
       </div>
       <div class="about__text">
-        <p>
-          A Mãos que Reciclam é uma associação de catadores e recicladores de Uberlândia (MG). O
-          trabalho coletivo é anterior ao papel: a formalização da associação veio em 2025.
+        <!-- Fato confirmado (institution, verified.ts): sem selo pendente. -->
+        <p class="about__fact">
+          A {institution.publicName} é uma {institution.organizationType} de catadores e recicladores
+          de Uberlândia (MG), formalizada em {institution.formalizedLong}.
         </p>
-        <p>
-          Nosso propósito une duas frentes que não se separam: cuidar do que a cidade descarta e
-          cuidar de quem faz esse trabalho.
-        </p>
-        <span class="pending">Texto provisório — validar com a associação</span>
+        <!-- Narrativa ainda sujeita à confirmação da ONG. -->
+        <div class="about__draft">
+          <p>O trabalho coletivo é anterior ao papel.</p>
+          <p>
+            Nosso propósito une duas frentes que não se separam: cuidar do que a cidade descarta e
+            cuidar de quem faz esse trabalho.
+          </p>
+          <span class="pending">Texto provisório — validar com a associação</span>
+        </div>
       </div>
     </div>
 
@@ -102,6 +108,17 @@ import Photo from './Photo.astro';
     font-size: var(--text-body-lg);
   }
 
+  /* Frase confirmada em destaque; o restante (provisório) fica agrupado, com selo, logo abaixo. */
+  .about__fact {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
+  }
+
+  .about__draft {
+    display: grid;
+    gap: 1.25rem;
+  }
+
   @media (min-width: 860px) {
     .about__intro {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -141,7 +158,7 @@ import Photo from './Photo.astro';
     background: var(--color-teal-500);
   }
 
-  /* 2025 (marco informado): ponto escuro com halo dourado. Futuro: ponto vazio e tracejado. */
+  /* Formalização (marco confirmado): ponto escuro com halo dourado. Futuro: ponto vazio e tracejado. */
   .timeline__item--now .timeline__dot {
     background: var(--color-green-900);
     box-shadow: 0 0 0 5px var(--color-gold-500);

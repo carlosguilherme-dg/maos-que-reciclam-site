@@ -1,12 +1,18 @@
 ---
 import { site } from '../data/site';
+import { institution } from '../data/verified';
 import { media } from '../data/media';
 import Photo from './Photo.astro';
 ---
 
 <section id="inicio" class="hero" aria-labelledby="inicio-titulo">
   <div class="hero__text">
-    <p class="eyebrow">Associação de catadores · Uberlândia — MG</p>
+    <p class="eyebrow">
+      <span>
+        {institution.organizationType} de catadores e recicladores ·{' '}
+        <span class="hero__place">{institution.locationDisplay}</span>
+      </span>
+    </p>
     <h1 id="inicio-titulo">
       Reciclar <span class="hero__mark">transforma</span> mais do que resíduos.
     </h1>
@@ -54,6 +60,11 @@ import Photo from './Photo.astro';
 
   .hero__text .eyebrow {
     margin: 0;
+  }
+
+  /* Evita "— MG" sozinho na última linha do eyebrow em telas estreitas. */
+  .hero__place {
+    white-space: nowrap;
   }
 
   .hero__mark {

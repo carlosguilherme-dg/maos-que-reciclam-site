@@ -3,7 +3,7 @@
 Memória operacional do projeto. Detalhes de produto: `docs/product-spec.md`. Motion: `docs/motion-design-spec.md`. Não duplique o conteúdo deles aqui.
 
 ## Propósito
-Site institucional single-page, sem login, da ONG **Mãos que Reciclam** (associação de catadores e recicladores, Uberlândia/MG, formalizada em 2025). Este repositório é o código-fonte definitivo e será transferido à ONG: priorize manutenção simples e legibilidade.
+Site institucional single-page, sem login, da ONG **Mãos que Reciclam** (associação de catadores e recicladores, Uberlândia/MG, formalizada em 09/09/2025). Este repositório é o código-fonte definitivo e será transferido à ONG: priorize manutenção simples e legibilidade.
 
 ## Arquitetura técnica
 - Astro (site **estático**, sem SSR), TypeScript `strict`, npm, CSS puro com custom properties.
@@ -11,7 +11,7 @@ Site institucional single-page, sem login, da ONG **Mãos que Reciclam** (associ
 - JS cliente somente onde houver necessidade real (hoje: menu compacto + scroll-spy em `SiteHeader`, carrossel em `Catadores`, scrollytelling em `src/scripts/scrollytelling/`; menu e carrossel em JS nativo, sem biblioteca). Sem framework de UI (React/Vue/Svelte).
 - Node >= 22.22.0 (exigência do Astro 7).
 - `src/data/site.ts`: fonte única da lista/ordem de seções e dados do site. `src/data/content.ts`: conteúdo estrutural e mocks (timeline, etapas, pessoas mock, pontos de coleta, canais). Canal/ponto sem `href`/`mapUrl` renderiza como pendente (sem link); preencher o dado o transforma em link real.
-- **Dados em três camadas** (`src/data/`): `verified.ts` (dados públicos verificados, com valor, ano-base e fonte: números nacionais de Conscientização; nunca levam marca de demo), `demo.ts` (conteúdo FICTÍCIO: perfis, pontos de coleta, indicadores) e `content.ts` (estrutura e pendências da ONG). `active.ts` escolhe entre demo e pendente; os componentes leem `active`. **Modo demonstração**: a chave única é `demoMode` em `site.ts`; ligado, o site exibe `demo.ts` e o selo fixo "Protótipo · conteúdo demonstrativo" (`DemoBadge`). Desligar antes de publicar. Fotos: `media.ts` + `Photo.astro` (placeholder até haver `image` local de `src/assets`). Com `demoMode`, os espaços usam as imagens FICTÍCIAS geradas por IA de `src/assets/demo/` (ligadas em `demoAssets.ts`); apagar a pasta e o arquivo antes de publicar. Coleta de fotos/vídeos com a ONG: `docs/media-shot-list.md`.
+- **Dados em três camadas** (`src/data/`): `verified.ts` (dados reais: `institution`, os fatos institucionais confirmados, e os números nacionais de Conscientização, com valor, ano-base e fonte; nunca levam marca de demo nem `.pending`), `demo.ts` (conteúdo FICTÍCIO: perfis, pontos de coleta, indicadores) e `content.ts` (estrutura e pendências da ONG). `active.ts` escolhe entre demo e pendente; os componentes leem `active`. **Modo demonstração**: a chave única é `demoMode` em `site.ts`; ligado, o site exibe `demo.ts` e o selo fixo "Protótipo · conteúdo demonstrativo" (`DemoBadge`). Desligar antes de publicar. Fotos: `media.ts` + `Photo.astro` (placeholder até haver `image` local de `src/assets`). Com `demoMode`, os espaços usam as imagens FICTÍCIAS geradas por IA de `src/assets/demo/` (ligadas em `demoAssets.ts`); apagar a pasta e o arquivo antes de publicar. Coleta de fotos/vídeos com a ONG: `docs/media-shot-list.md`.
 - `src/styles/tokens.css`: design tokens (paleta aprovada). `src/styles/global.css`: base e utilitários (`.container`, `.section`, `.eyebrow`, `.button`, `.pending`, `.pending-value`, `.placeholder`).
 - Uma seção = um componente em `src/components/` (CSS escopado no próprio arquivo); `src/pages/index.astro` só os compõe. `Lockup` (provisório) e `Placeholder` são compartilhados. `src/lib/scenes.ts`: geometria pura e determinística das duas cenas (única fonte: gera os quadros estáticos no build e alimenta a animação no navegador).
 
@@ -22,7 +22,7 @@ Ordem e âncoras fixas: `#inicio`, `#quem-somos`, `#o-que-fazemos`, `#catadores`
 - Conceito aprovado: **"O ciclo tem mãos."** Fundo branco/editorial, fotografia humana real como protagonista, arcos/linhas/círculos de ciclo, poucas caixas, composição editorial (não "dashboard").
 - Paleta aprovada (em `tokens.css`): verde profundo `#0E3E27` (tinta), verde de apoio/hover `#1A6B3C`, turquesa gráfico `#1FA99B` (nunca texto), turquesa de texto `#0B6E64`, dourado `#F6BE2C` (CTA/ações humanas), verde folha `#6CB33F` (uso mínimo), papel `#F7F5EF`, texto secundário `#3E4E47`, divisórias `#E2DED3`. Mudar sempre pelos tokens.
 - Tipografia: **Bricolage Grotesque** (variável, eixo óptico), hospedada em `src/assets/fonts` (OFL; licença no mesmo diretório). Família única; sem fontes de terceiros em runtime.
-- Evitar estética genérica de "site ecológico verde com folhas". Não vetorizar nem redesenhar a logo: o `Lockup` é provisório e deve ser substituído pelo SVG oficial. A palavra "Brasil" da imagem de referência da marca não faz parte do nome público.
+- Evitar estética genérica de "site ecológico verde com folhas". Não vetorizar nem redesenhar a logo: o `Lockup` é provisório e deve ser substituído pelo SVG oficial. A palavra "Brasil" da imagem de referência da marca não faz parte do nome público; "ONG" qualifica a organização, não faz parte do nome.
 
 ## Princípios de motion
 - Só duas áreas com animação avançada: **O que fazemos** (~4 telas de scroll) e **Conscientização** (~6 telas), GSAP + ScrollTrigger, pinned + scrub, reversíveis.
@@ -45,16 +45,20 @@ Backend, banco de dados, autenticação, CMS, formulário persistente, meios de 
 ## Validação e testes
 Sem suíte extensa nem ciclos repetidos de teste. Ao fim de uma tarefa, rodar uma vez cada: `npm run check` e `npm run build`. Corrigir e repetir só o comando que falhou.
 
+## Fatos confirmados (fonte única: `institution` em `src/data/verified.ts`)
+Nome público **Mãos que Reciclam** (sem "ONG" nem "Brasil" no nome); comunicação como **ONG**; razão social Associação dos Catadores e Recicladores Mãos que Reciclam; CNPJ 62.629.333/0001-31; formalização em 09/09/2025; presidente [nome removido]; Uberlândia/MG. Aparecem como reais, com ou sem `demoMode`. Não duplicar esses valores em outros arquivos; endereço, telefone, e-mail e natureza jurídica continuam não confirmados.
+
 ## Pendências de confirmação da ONG
 Conteúdo abaixo **não** pode aparecer como fato; deve estar marcado com `.pending`/mock:
-- razão social, CNPJ, endereço, dados jurídicos, área de transparência;
-- história, linha do tempo e indicadores de impacto;
+- endereço, natureza jurídica e demais dados jurídicos, área de transparência;
+- história, demais marcos da linha do tempo e indicadores de impacto;
 - fotos, nomes e histórias dos catadores (exige autorização);
 - pontos de coleta, materiais aceitos, regras de solicitação de coleta, detalhes operacionais;
 - parceiros;
 - WhatsApp, Instagram, e-mail; chave PIX;
-- vídeo institucional, logo em formato utilizável, paleta final, domínio.
+- vídeo institucional, domínio;
+- identidade visual: reconstruir o PNG existente em vetor (SVG principal, versão horizontal e símbolo, **sem "Brasil"**) e formalizar manual de marca, paleta final e tipografia, em milestone posterior.
 
-Nada acima é apresentado como fato: logo é lockup provisório, fotos são placeholders (`Photo`/`Placeholder`), pessoas, pontos e indicadores são mocks ("Pessoa 0N", "XX") ou, com `demoMode`, conteúdo fictício etiquetado; WhatsApp, Instagram, e-mail e PIX aparecem como "a confirmar"; botões sem destino confirmado ficam `disabled`. Já são dados reais e verificados (em `verified.ts`): os três números nacionais de Conscientização (SINISA 2024, ano-base 2023).
+Nada acima é apresentado como fato: logo é lockup provisório, fotos são placeholders (`Photo`/`Placeholder`), pessoas, pontos e indicadores são mocks ("Pessoa 0N", "XX") ou, com `demoMode`, conteúdo fictício etiquetado; WhatsApp, Instagram, e-mail e PIX aparecem como "a confirmar"; botões sem destino confirmado ficam `disabled`. Já são dados reais e verificados (em `verified.ts`): os fatos institucionais acima e os três números nacionais de Conscientização (SINISA 2024, ano-base 2023).
 
 Ao lançar: remover `noindex` de `src/layouts/BaseLayout.astro` e definir `site` em `astro.config.mjs`.

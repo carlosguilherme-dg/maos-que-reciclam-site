@@ -1,7 +1,7 @@
 # Especificação de produto
 
 ## Visão
-Site institucional single-page da ONG Mãos que Reciclam (Uberlândia/MG), associação de catadores e recicladores formalizada em 2025 (o trabalho coletivo é anterior). Sem login.
+Site institucional single-page da ONG Mãos que Reciclam (Uberlândia/MG), associação de catadores e recicladores formalizada em 09/09/2025 (o trabalho coletivo é anterior). Dados institucionais confirmados: ver `CLAUDE.md`. Sem login.
 
 ## Duas dimensões da proposta
 1. **Ambiental**: coleta de recicláveis, triagem/separação, preparação/organização, encaminhamento/destinação adequada, educação sobre reciclagem.

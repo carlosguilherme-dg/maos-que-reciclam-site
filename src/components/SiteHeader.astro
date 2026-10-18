@@ -141,6 +141,51 @@ import Lockup from './Lockup.astro';
     border-block: 2px solid var(--color-green-900);
   }
 
+  /*
+   * Telas estreitas: padding (32) + lockup (219) + gap (24) + Menu (97) somam ~373px e o Menu
+   * ultrapassava a borda direita (em 320px, ~37px fora). Compacta só o header (menu aberto e
+   * rodapé mantêm o lockup normal), sem encolher o toque do Menu (altura 44px).
+   */
+  @media (max-width: 379px) {
+    .site-header__inner {
+      gap: var(--space-2);
+    }
+
+    /* Rede de segurança: se não couber, o nome quebra em duas linhas em vez de vazar. */
+    .site-header__brand {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .site-header__inner {
+      padding-inline: 0.75rem;
+    }
+
+    .site-header__brand :global(.lockup) {
+      gap: 0.5rem;
+    }
+
+    .site-header__brand :global(.lockup__mark) {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .site-header__brand :global(.lockup__name) {
+      font-size: 1.0625rem;
+    }
+
+    .menu-toggle {
+      padding-inline: 0.625rem;
+    }
+  }
+
   @media (min-width: 1280px) {
     .site-header__nav {
       display: block;
