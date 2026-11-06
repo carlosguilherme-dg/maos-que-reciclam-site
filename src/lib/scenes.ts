@@ -229,8 +229,8 @@ export const AWARENESS_SHAPES = [
  * verticais são % da ALTURA.
  */
 const AWARENESS_LAYOUTS = {
-  compact: { heapX: 50, stepX: 6.4, rowH: 7.2, groundY: 78, colX: [10, 23, 36, 49, 68, 88], colDx: 2.9, itemW: 5.8, aspect: 0.75 },
-  wide: { heapX: 67, stepX: 3.5, rowH: 6, groundY: 84, colX: [48, 55.5, 63, 70.5, 81, 90], colDx: 1.75, itemW: 3.1, aspect: 0.58 },
+  compact: { heapX: 50, stepX: 6.4, rowH: 7.2, groundY: 78, colX: [8, 21, 34, 47, 66, 90], colDx: 2.9, itemW: 5.8, aspect: 0.75 },
+  wide: { heapX: 67, stepX: 3.5, rowH: 6, groundY: 84, colX: [48, 55.5, 63, 70.5, 81, 91], colDx: 1.75, itemW: 3.1, aspect: 0.58 },
 } as const;
 
 export interface AwarenessOptions extends SceneOptions {

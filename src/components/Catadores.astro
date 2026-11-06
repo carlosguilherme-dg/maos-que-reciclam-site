@@ -4,9 +4,10 @@
  * As pessoas vêm de `active.people` (src/data/active.ts): perfis FICTÍCIOS de demonstração com
  * `demoMode` ligado, ou mocks "Pessoa 0N" com ele desligado. Nenhuma é pessoa real até haver
  * autorização. Para exibir retratos reais basta preencher `image`/`imageAlt` nos dados.
- * Sem JS, todos os slides aparecem em sequência; com JS vira carrossel (um por vez).
- * Autoplay: `data-autoplay` em milissegundos (remova o atributo para desligar). Nunca inicia com
- * prefers-reduced-motion.
+ * Carrossel = trilho horizontal com rolagem nativa + `scroll-snap`: swipe, trackpad, teclado e as
+ * setas só rolam esse trilho (sem autoplay, sem loop; o visitante controla o tempo de leitura). O
+ * próximo perfil aparece parcialmente à direita, e controles/indicadores ficam ACIMA dos perfis,
+ * visíveis desde o início. Sem JS, todos os perfis aparecem em sequência vertical, sem controles.
  */
 import { active } from '../data/active';
 import { media } from '../data/media';
@@ -48,9 +49,33 @@ const pad = (n: number) => String(n).padStart(2, '0');
       aria-roledescription="carrossel"
       aria-label={active.peopleLabel}
       data-carousel
-      data-autoplay="9000"
     >
-      <div class="carousel__slides" aria-live="off" data-carousel-slides>
+      <!-- Controles acima dos perfis. Só funcionam com JS: nascem ocultos e o script os revela. -->
+      <div class="carousel__controls" hidden data-carousel-controls>
+        <p class="carousel__status" aria-hidden="true">
+          <span data-carousel-current>01</span> / {pad(total)}
+        </p>
+        <div class="carousel__dots" role="group" aria-label="Escolher pessoa">
+          {
+            people.map((person, i) => (
+              <button class="carousel__dot" type="button" aria-label={`Ver ${person.name}`} data-carousel-dot>
+                <span aria-hidden="true" />
+              </button>
+            ))
+          }
+        </div>
+        <div class="carousel__buttons">
+          <button class="carousel__round" type="button" aria-label="Pessoa anterior" data-carousel-prev>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button class="carousel__round" type="button" aria-label="Próxima pessoa" data-carousel-next>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-carousel-live></p>
+      </div>
+
+      <div class="carousel__track" data-carousel-track>
         {
           people.map((person, i) => (
             <article
@@ -67,7 +92,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   image={person.image}
                   alt={person.imageAlt}
                   position={person.imagePosition ?? '50% 6%'}
-                  sizes="(min-width: 860px) 45vw, 100vw"
+                  sizes="(min-width: 860px) 44vw, 80vw"
                 />
                 <span class="slide__count">
                   {pad(i + 1)} / {pad(total)}
@@ -95,34 +120,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
             </article>
           ))
         }
-      </div>
-
-      <!-- Controles só funcionam com JS: nascem ocultos e o script os revela. -->
-      <div class="carousel__controls" hidden data-carousel-controls>
-        <div class="carousel__dots" role="group" aria-label="Escolher pessoa">
-          {
-            people.map((person, i) => (
-              <button
-                class="carousel__dot"
-                type="button"
-                aria-label={`Ver ${person.name}`}
-                data-carousel-dot
-              >
-                {pad(i + 1)}
-              </button>
-            ))
-          }
-        </div>
-        <div class="carousel__progress" aria-hidden="true"><span data-carousel-bar></span></div>
-        <div class="carousel__buttons">
-          <button class="carousel__round" type="button" aria-label="Pessoa anterior" data-carousel-prev>
-            <span aria-hidden="true">←</span>
-          </button>
-          <button class="carousel__pause" type="button" hidden data-carousel-pause>Pausar</button>
-          <button class="carousel__round" type="button" aria-label="Próxima pessoa" data-carousel-next>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -190,19 +187,129 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* ---------- Carrossel ---------- */
 
   .carousel {
-    margin-top: clamp(3rem, 6vw, 5.5rem);
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /* Controles acima dos perfis: contador e pontos à esquerda, setas à direita. */
+  .carousel__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .carousel__controls[hidden] {
+    display: none;
+  }
+
+  .carousel__status {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.04em;
+  }
+
+  .carousel__status span {
+    color: var(--color-teal-700);
+  }
+
+  .carousel__dots {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* Área de toque de 44px; o desenho é um ponto pequeno (o atual vira uma barra). */
+  .carousel__dot {
+    display: grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .carousel__dot span {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+    transition:
+      width var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .carousel__dot:hover span {
+    background: var(--color-text-faint);
+  }
+
+  .carousel__dot[aria-current='true'] span {
+    width: 1.75rem;
+    background: var(--color-teal-500);
+  }
+
+  /* Muitos perfis (> 7): os pontos dariam lugar demais; ficam o contador e as setas. */
+  .carousel[data-many] .carousel__dots {
+    display: none;
+  }
+
+  .carousel[data-many] .carousel__status {
+    flex: 1 1 auto;
+  }
+
+  .carousel__buttons {
+    display: flex;
+    gap: 0.625rem;
+    margin-left: auto;
+  }
+
+  .carousel__round {
+    width: 3rem;
+    height: 3rem;
+    border: 1.5px solid var(--color-green-900);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .carousel__round:hover {
+    background: var(--color-paper);
+  }
+
+  /* No começo/fim da lista: sem loop. Fica focável (o foco não se perde ao chegar no fim). */
+  .carousel__round[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .carousel__round[aria-disabled='true']:hover {
+    background: var(--color-white);
+  }
+
+  /* ---------- Trilho e perfis ---------- */
+
+  /* Sem JS: perfis empilhados, em sequência. */
+  .carousel__track {
+    display: grid;
+    gap: 2.5rem;
   }
 
   .slide {
     display: grid;
-    gap: clamp(1.75rem, 5vw, 5.5rem);
+    gap: clamp(1.25rem, 4vw, 5rem);
     align-items: center;
     padding-block: 2rem;
     border-top: 1px solid var(--color-border);
-  }
-
-  .slide[hidden] {
-    display: none;
   }
 
   .slide__photo {
@@ -223,24 +330,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .slide__body {
     display: grid;
-    gap: 1.75rem;
+    gap: 1.5rem;
     margin: 0;
+    min-width: 0;
   }
 
   .slide__mark {
     height: 0.42em;
     color: var(--color-teal-500);
-    font-size: clamp(5rem, 9vw, 8.75rem);
+    font-size: clamp(4rem, 9vw, 8.75rem);
     font-weight: var(--weight-bold);
     line-height: 0.6;
   }
 
   .slide__body blockquote {
     margin: 0;
-    font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem);
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2.5rem);
     letter-spacing: -0.015em;
     line-height: 1.22;
     text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .slide__story {
@@ -270,6 +379,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-top: 0.625rem;
   }
 
+  /* Celular: pontos com 28px de largura (acima do mínimo de 24px) mantêm tudo numa linha só. */
+  @media (max-width: 859.98px) {
+    .carousel__dot {
+      width: 1.75rem;
+    }
+  }
+
   @media (min-width: 860px) {
     .slide {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -279,210 +395,191 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     .slide__photo {
       aspect-ratio: 4 / 5;
-      max-height: 38rem;
+      max-height: 34rem;
     }
   }
 
-  /* Com JS: um slide por vez, com troca suave (zerada em reduced-motion pelos tokens). */
-  .carousel[data-ready] .slide {
-    padding-block: 0;
-    border-top: 0;
-  }
-
-  .carousel[data-ready] .slide:not([hidden]) .slide__body {
-    animation: slide-in var(--duration-slow) var(--ease-standard);
-  }
-
-  @keyframes slide-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  .carousel__controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.25rem 1.75rem;
-    margin-top: 2.5rem;
-  }
-
-  .carousel__controls[hidden] {
-    display: none;
-  }
-
-  .carousel__dots {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-  }
-
-  .carousel__dot {
-    width: 3.5rem;
-    height: 3.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: repeating-linear-gradient(135deg, var(--color-hatch-a) 0 6px, var(--color-hatch-b) 6px 12px);
-    color: var(--color-placeholder-text);
-    font-size: 0.75rem;
-    font-weight: var(--weight-bold);
-    cursor: pointer;
-    transition: box-shadow var(--duration-base) var(--ease-standard);
-  }
-
-  /* Atual: anel turquesa + número em destaque (não depende só de cor). */
-  .carousel__dot[aria-current='true'] {
-    box-shadow:
-      0 0 0 3px var(--color-white),
-      0 0 0 6px var(--color-teal-500);
-    color: var(--color-green-900);
-  }
-
-  .carousel__progress {
+  /*
+   * Com JS: trilho horizontal com rolagem nativa e scroll-snap. O trilho não captura a rolagem
+   * vertical (só tem overflow no eixo x; o gesto vertical segue para a página) e `contain` evita o
+   * "voltar" do navegador num gesto lateral no começo/fim. Barra de rolagem escondida: os
+   * controles acima dão a navegação. O padding final deixa o último perfil encostar no início.
+   */
+  .carousel[data-ready] .carousel__track {
+    --slide-w: 88%;
     position: relative;
-    flex: 1 1 10rem;
-    min-width: 7.5rem;
-    height: 2px;
-    background: var(--color-border);
-  }
-
-  .carousel__progress span {
-    position: absolute;
-    inset: 0;
-    background: var(--color-teal-500);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .carousel__buttons {
     display: flex;
-    gap: 0.625rem;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    padding-inline-end: calc(100% - var(--slide-w));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .carousel__round,
-  .carousel__pause {
-    height: 3.25rem;
-    border: 1.5px solid var(--color-green-900);
-    border-radius: var(--radius-pill);
-    background: var(--color-white);
-    cursor: pointer;
-  }
-
-  .carousel__round {
-    width: 3.25rem;
-    font-size: 1.25rem;
-  }
-
-  .carousel__pause {
-    padding: 0 1.125rem;
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-  }
-
-  .carousel__pause[hidden] {
+  .carousel[data-ready] .carousel__track::-webkit-scrollbar {
     display: none;
   }
 
-  .carousel__round:hover,
-  .carousel__pause:hover {
+  .carousel[data-ready] .carousel__track:focus-visible {
+    outline-offset: 4px;
+  }
+
+  /* Cada perfil é uma unidade: fotografia e depoimento no mesmo cartão. */
+  .carousel[data-ready] .slide {
+    flex: 0 0 var(--slide-w);
+    min-width: 0;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     background: var(--color-paper);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* Mobile: o cartão cobre ~84% da largura, e o início do próximo aparece à direita. */
+  @media (max-width: 859.98px) {
+    .carousel[data-ready] .carousel__track {
+      --slide-w: 84%;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .carousel[data-ready] .slide {
+      align-items: stretch;
+    }
+
+    .carousel[data-ready] .slide__body {
+      align-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .carousel[data-ready] .carousel__track {
+      scroll-behavior: smooth;
+    }
   }
 </style>
 
 <script>
-  // Carrossel: JS nativo. Sem JS os slides ficam todos visíveis (ver CSS acima).
+  // Carrossel: JS nativo sobre rolagem + scroll-snap do próprio navegador. Sem JS os perfis ficam
+  // todos visíveis em sequência (ver CSS acima). O script só liga os controles ao trilho e mantém o
+  // indicador ativo em sincronia com a posição de rolagem (por swipe, trackpad, teclado ou setas).
   const root = document.querySelector<HTMLElement>('[data-carousel]');
+  const track = root?.querySelector<HTMLElement>('[data-carousel-track]');
 
-  if (root) {
-    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+  if (root && track) {
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
     const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
     const controls = root.querySelector<HTMLElement>('[data-carousel-controls]');
-    const liveRegion = root.querySelector<HTMLElement>('[data-carousel-slides]');
-    const bar = root.querySelector<HTMLElement>('[data-carousel-bar]');
-    const pauseButton = root.querySelector<HTMLButtonElement>('[data-carousel-pause]');
-    const interval = Number(root.dataset.autoplay) || 0;
+    const current = root.querySelector<HTMLElement>('[data-carousel-current]');
+    const live = root.querySelector<HTMLElement>('[data-carousel-live]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const label = (i: number) => String(i + 1).padStart(2, '0');
 
     let index = 0;
-    let userPaused = false; // clicou em Pausar ou navegou manualmente
-    let hovering = false; // ponteiro sobre o carrossel
-    let timer: Animation | null = null; // a barra de progresso é o relógio do autoplay
+    let announce = false; // só anuncia a mudança quando ela veio de uma ação do visitante
+    let frame = 0;
+    let synced = false;
 
-    const autoplayAllowed = () => interval > 0 && !reducedMotion.matches && !!bar;
-    const running = () => autoplayAllowed() && !userPaused && !hovering && !document.hidden;
-
-    function syncPlayback() {
-      if (!timer) return;
-      if (running()) timer.play();
-      else timer.pause();
-      liveRegion?.setAttribute('aria-live', running() ? 'off' : 'polite');
-      if (pauseButton) {
-        pauseButton.textContent = userPaused ? 'Retomar' : 'Pausar';
-        pauseButton.setAttribute(
-          'aria-label',
-          userPaused ? 'Retomar passagem automática' : 'Pausar passagem automática',
-        );
-      }
-    }
-
-    function restartTimer() {
-      timer?.cancel();
-      timer = null;
-      if (pauseButton) pauseButton.hidden = !autoplayAllowed();
-      if (!autoplayAllowed() || !bar) {
-        liveRegion?.setAttribute('aria-live', 'polite');
-        return;
-      }
-      timer = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-        duration: interval,
-        easing: 'linear',
-        fill: 'forwards',
+    /** Perfil mais próximo do início visível do trilho (o padding final deixa o último chegar a esse ponto). */
+    function nearest() {
+      const edge = track!.scrollLeft;
+      let best = 0;
+      let bestDistance = Infinity;
+      slides.forEach((slide, i) => {
+        const distance = Math.abs(slide.offsetLeft - track!.offsetLeft - edge);
+        if (distance < bestDistance) {
+          best = i;
+          bestDistance = distance;
+        }
       });
-      timer.onfinish = () => show(index + 1);
-      syncPlayback();
+      return best;
     }
 
-    function show(next: number) {
-      index = (next + slides.length) % slides.length;
-      slides.forEach((slide, i) => (slide.hidden = i !== index));
-      dots.forEach((dot, i) => {
-        if (i === index) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
+    function sync() {
+      frame = 0;
+      const i = nearest();
+      if (i !== index || !synced) {
+        synced = true;
+        index = i;
+        dots.forEach((dot, k) => {
+          if (k === i) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+        if (current) current.textContent = label(i);
+        if (announce && live) live.textContent = `Pessoa ${i + 1} de ${slides.length}`;
+      }
+      setDisabled(prev, i === 0);
+      setDisabled(next, i === slides.length - 1);
+    }
+
+    function setDisabled(button: HTMLButtonElement | null, disabled: boolean) {
+      if (!button) return;
+      if (disabled) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+    }
+
+    function goTo(target: number) {
+      const i = Math.max(0, Math.min(slides.length - 1, target));
+      announce = true;
+      track!.scrollTo({
+        left: slides[i].offsetLeft - track!.offsetLeft,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
       });
-      restartTimer();
     }
 
-    // Navegação manual encerra o autoplay: quem escolhe não quer ser interrompido.
-    function go(next: number) {
-      userPaused = true;
-      show(next);
-    }
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (!frame) frame = requestAnimationFrame(sync);
+      },
+      { passive: true },
+    );
+    // Gestos diretos (toque, roda) não são "ações dos controles": o anúncio vem só dos botões/teclado.
+    track.addEventListener('pointerdown', () => (announce = false), { passive: true });
 
-    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
-    root.querySelector('[data-carousel-prev]')?.addEventListener('click', () => go(index - 1));
-    root.querySelector('[data-carousel-next]')?.addEventListener('click', () => go(index + 1));
-    pauseButton?.addEventListener('click', () => {
-      userPaused = !userPaused;
-      syncPlayback();
-    });
-    root.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') go(index - 1);
-      else if (event.key === 'ArrowRight') go(index + 1);
-    });
-    root.addEventListener('mouseenter', () => {
-      hovering = true;
-      syncPlayback();
-    });
-    root.addEventListener('mouseleave', () => {
-      hovering = false;
-      syncPlayback();
-    });
-    document.addEventListener('visibilitychange', syncPlayback);
-    reducedMotion.addEventListener('change', restartTimer);
+    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+    prev?.addEventListener('click', () => goTo(index - 1));
+    next?.addEventListener('click', () => goTo(index + 1));
 
+    // Teclado: o trilho é focável (rolagem por teclado) e as setas do teclado andam perfil a perfil.
+    track.addEventListener('keydown', (event) => {
+      if (event.target !== track) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(index - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(index + 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        goTo(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        goTo(slides.length - 1);
+      }
+    });
+
+    // Trilho com tabindex: rolável por teclado, com rótulo e foco visível.
+    track.tabIndex = 0;
+    track.setAttribute('role', 'group');
+    track.setAttribute('aria-label', 'Perfis. Use as setas do teclado ou deslize para ver outras pessoas.');
+
+    if (slides.length > 7) root.dataset.many = '';
+    if (slides.length < 2) {
+      if (controls) controls.hidden = true;
+    } else if (controls) controls.hidden = false;
     root.dataset.ready = '';
-    if (controls) controls.hidden = false;
-    show(0);
+    sync();
+    // Mudança de largura (orientação, resize): realinha ao perfil atual sem animar.
+    window.addEventListener('resize', () => {
+      track.style.scrollBehavior = 'auto';
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft });
+      track.style.removeProperty('scroll-behavior');
+      sync();
+    });
   }
 </script>
