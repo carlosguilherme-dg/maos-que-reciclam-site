@@ -1,20 +1,24 @@
 ---
 /**
- * Conscientização. Três partes no mesmo <section>:
+ * Conscientização. Quatro partes no mesmo <section>:
  *  - [data-motion-static]: movimentos A problema · B "Fora é apenas outro lugar." · C guia geral
  *    de descarte, em versão ESTÁTICA. É a fonte semântica e o fallback (prefers-reduced-motion,
- *    sem JS ou falha do GSAP). Cada quadro ([data-motion-frame]) traz uma camada `overlay`
- *    (aria-hidden) que o scrollytelling mobile (< 860px, sem pin) anima com data-motion="mobile";
+ *    sem JS, falha do GSAP, celular deitado). Cada movimento tem o seu quadro, porque na versão
+ *    estática cada um é um estado fixo da cena;
  *  - <AwarenessMotionStage>: palco animado do desktop (pin + scrub), aria-hidden, só visível
  *    quando o script marca a seção com data-motion="on";
- *  - D "O que você pode fazer hoje": HTML normal em TODOS os modos, depois da área fixada.
+ *  - <AwarenessStory>: narrativa animada do mobile (palco sticky único + texto em fluxo normal),
+ *    aria-hidden, só visível com data-motion="story";
+ *  - D "O que você pode fazer hoje": HTML normal em TODOS os modos, depois da área animada.
  * Os dados ambientais (valor, significado, ano-base e fonte) vêm de src/data/verified.ts, o mesmo
  * objeto que alimenta o palco animado. São dados públicos verificados: nunca levam marca de demo.
  */
 import { actions, disposalGroups, guide } from '../data/content';
+import { AWARENESS_STOPS } from '../lib/scenes';
 import { awarenessStats } from '../data/verified';
 import AwarenessScene from './AwarenessScene.astro';
 import AwarenessMotionStage from './AwarenessMotionStage.astro';
+import AwarenessStory from './AwarenessStory.astro';
 ---
 
 <section
@@ -30,15 +34,14 @@ import AwarenessMotionStage from './AwarenessMotionStage.astro';
         <p class="eyebrow">Conscientização</p>
         <h2 id="conscientizacao-titulo">Tudo o que jogamos fora vai para algum lugar.</h2>
       </div>
-      <div class="problem__scene" data-motion-frame>
-        <AwarenessScene progress={0.36} label="Resíduos se acumulando em uma pilha" />
-        <AwarenessScene progress={0.36} overlay />
+      <div class="problem__scene">
+        <AwarenessScene progress={AWARENESS_STOPS.heap3} label="Resíduos se acumulando em uma pilha" />
       </div>
       <div class="problem__data">
         <dl class="stats">
           {
             awarenessStats.map((stat) => (
-              <div class="stat" data-motion-reveal>
+              <div class="stat">
                 <dt>
                   <span class="stat__value">{stat.value}</span>
                   {stat.unit && <span class="stat__unit"> {stat.unit}</span>}
@@ -65,21 +68,19 @@ import AwarenessMotionStage from './AwarenessMotionStage.astro';
 
     <!-- B) Fora é apenas outro lugar. Único momento escuro da página. -->
     <div class="turn on-dark" data-awareness-step="fora">
-      <p class="turn__text" data-motion-stinger>Fora é apenas outro lugar.</p>
-      <div class="turn__scene" data-motion-frame>
-        <AwarenessScene progress={0.45} label="Pilha de resíduos misturados" />
-        <AwarenessScene progress={0.45} overlay />
+      <p class="turn__text">Fora é apenas outro lugar.</p>
+      <div class="turn__scene">
+        <AwarenessScene progress={AWARENESS_STOPS.dark} label="Pilha de resíduos misturados" />
       </div>
     </div>
 
     <!-- C) Guia geral de descarte -->
     <div class="container guide" data-awareness-step="guia">
-      <div class="guide__scene" data-motion-frame>
+      <div class="guide__scene">
         <AwarenessScene
-          progress={0.8}
+          progress={AWARENESS_STOPS.done}
           label="Resíduos reorganizados por tipo: recicláveis secos, orgânicos e rejeito"
         />
-        <AwarenessScene progress={0.8} overlay />
       </div>
       <div class="guide__text">
         <p class="eyebrow">{guide.eyebrow}</p>
@@ -115,6 +116,7 @@ import AwarenessMotionStage from './AwarenessMotionStage.astro';
   </div>
 
   <AwarenessMotionStage />
+  <AwarenessStory />
 
   <!-- D) Ações práticas: HTML normal em todos os modos (nunca só dentro da cena animada). -->
   <div class="container act" data-awareness-step="acoes">
@@ -370,13 +372,23 @@ import AwarenessMotionStage from './AwarenessMotionStage.astro';
     margin-top: var(--space-section);
   }
 
-  /* Depois do pin, o bloco entra logo abaixo do palco; a âncora do "Pular animação" cai aqui. */
-  .awareness[data-motion='on'] {
+  /* Depois do pin (desktop) ou da narrativa (mobile), o bloco entra logo abaixo da transição "Agora é
+     sua vez de agir."; a âncora do "Pular animação" cai aqui. */
+  .awareness[data-motion='on'],
+  .awareness[data-motion='story'] {
     padding-bottom: var(--space-section);
   }
 
   .awareness[data-motion='on'] .act {
     margin-top: var(--space-block);
+  }
+
+  .awareness[data-motion='story'] {
+    padding-top: 1.5rem;
+  }
+
+  .awareness[data-motion='story'] .act {
+    margin-top: 0.5rem;
   }
 
   #acoes-titulo {

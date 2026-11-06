@@ -125,6 +125,9 @@ export const guide = {
   pending: 'Orientações gerais — validar com a associação e com a coleta local',
 } as const;
 
+/** Frase curta que fecha a cena de Conscientização e leva ao bloco "O que você pode fazer hoje". */
+export const awarenessHandoff = 'Agora é sua vez de agir.';
+
 /** Capítulos da cena animada de Conscientização (rótulos visuais). */
 export const awarenessChapters = ['O problema', 'Fora', 'Separar', 'Agir'] as const;
 

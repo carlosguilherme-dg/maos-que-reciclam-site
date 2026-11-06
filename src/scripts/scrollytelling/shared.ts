@@ -39,3 +39,36 @@ export function classCache(el: Element, name: string) {
 
 export const all = <T extends Element>(root: ParentNode, selector: string) =>
   Array.from(root.querySelectorAll<T>(selector));
+
+/** Faixa do scroll de um gatilho. Funções são reavaliadas a cada refresh (resize, orientação). */
+export type ScrollRange = { start: string | (() => string); end: string | (() => string) };
+
+/** Scrub leve: rolagem rápida chega ao quadro certo em ~0,3 s, sem prender nada. */
+const SCRUB = 0.3;
+
+/**
+ * Liga a passagem de `trigger` pela faixa `range` a `render(t)`, com t de 0 a 1, sem pin. Devolve o
+ * cleanup, que mata o trigger e o tween. Usado pelo mobile (sem pin, sem captura de scroll).
+ */
+export function scrubbed(trigger: Element, range: ScrollRange, render: (t: number) => void, measure?: () => void) {
+  const state = { t: 0 };
+  const tween = gsap.to(state, {
+    t: 1,
+    ease: 'none',
+    onUpdate: () => render(state.t),
+    scrollTrigger: {
+      trigger,
+      ...range,
+      scrub: SCRUB,
+      invalidateOnRefresh: true,
+      onRefresh: () => {
+        measure?.();
+        render(state.t);
+      },
+    },
+  });
+  return () => {
+    tween.scrollTrigger?.kill();
+    tween.kill();
+  };
+}

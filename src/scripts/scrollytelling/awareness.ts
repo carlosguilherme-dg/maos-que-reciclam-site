@@ -1,28 +1,71 @@
 /**
- * Conscientização — controlador da cena animada.
+ * Conscientização — controlador da cena animada (desktop, pin + scrub).
  * progresso do scroll → awarenessScene(progress, { layout: 'wide' }) (src/lib/scenes.ts) →
  * transform/opacity no DOM que já existe (AwarenessScene live + AwarenessMotionStage).
  *
- * Ritmo (fração do progresso): 0–8 ambiente quase vazio · 8–37 acúmulo e dados · 37–53 "Fora é
- * apenas outro lugar." (único momento escuro) · 53–74 clareia e reorganiza · 74–100 separação,
- * guia e passagem para as ações (que continuam em HTML normal depois do palco).
+ * O ritmo dos TEXTOS é desacoplado do ritmo dos RESÍDUOS. O scroll (em "telas", s = u × SCREENS)
+ * passa por `SCENE_KEYS`, que leva o progresso da cena de um ponto de repouso (AWARENESS_STOPS) ao
+ * seguinte na velocidade aparente de sempre e depois o SEGURA enquanto o painel é lido. Cada painel
+ * entra, fica inteiro à vista por ~0,75 tela e só então sai (sem painéis sobrepostos).
+ *   0–0,4 intro · 0,4–3,4 três dados (1 tela cada: queda dos resíduos + leitura) · 3,4–4,5 "Fora é
+ *   apenas outro lugar." (escuro) · 4,5–5,75 separação · 4,7–6,47 guia · 6,47–6,9 transição para
+ *   as ações (o bloco "O que você pode fazer hoje" segue como HTML normal depois do pin).
  */
 import { gsap } from 'gsap';
-import { awarenessScene, type AwarenessOptions } from '../../lib/scenes';
+import { AWARENESS_STOPS as STOP, awarenessScene, type AwarenessOptions } from '../../lib/scenes';
 import { pinScene, type SceneController } from './pin';
-import { all, classCache, clamp01, scaleSetter, setter } from './shared';
+import { all, classCache, scaleSetter, segment, setter } from './shared';
 
-/** Distância de scroll do pin, em alturas do palco (~6 telas no total com o próprio palco). */
-const SCROLL_SCREENS = 5.2;
+/** Distância de scroll do pin, em alturas do palco (~7,9 telas no total com o próprio palco). */
+const SCREENS = 6.9;
 
-/** Janela de visibilidade de um painel: entra em ~2% de progresso e sai em ~2%. */
-const windowOf = (p: number, from: number, to: number) =>
-  Math.min(clamp01((p - from) / 0.02), clamp01((to - p) / 0.02));
+/** [tela do scroll, progresso da cena]: sobe nas quedas/separação e fica reto nas leituras. */
+const SCENE_KEYS: ReadonlyArray<readonly [number, number]> = [
+  [0, STOP.empty],
+  [0.4, STOP.empty],
+  [0.9, STOP.heap1],
+  [1.4, STOP.heap1],
+  [1.9, STOP.heap2],
+  [2.4, STOP.heap2],
+  [2.9, STOP.heap3],
+  [3.4, STOP.heap3],
+  [3.75, STOP.dark],
+  [4.25, STOP.dark],
+  [4.55, STOP.sort],
+  [5.75, STOP.done],
+  [SCREENS, STOP.done],
+];
+
+/** Janelas dos painéis, em telas: [início da entrada, entrada completa, início da saída, saída completa]. */
+const WINDOWS = {
+  intro: [-1, 0, 0.28, 0.4],
+  stat1: [0.4, 0.52, 1.28, 1.4],
+  stat2: [1.4, 1.52, 2.28, 2.4],
+  stat3: [2.4, 2.52, 3.28, 3.4],
+  stinger: [3.6, 3.75, 4.13, 4.25],
+  guide: [4.7, 4.85, 6.35, 6.47],
+  act: [6.47, 6.6, 99, 100],
+} as const;
+
+const windowOf = (s: number, [inFrom, inTo, outFrom, outTo]: readonly number[]) =>
+  segment(s, inFrom, inTo) * (1 - segment(s, outFrom, outTo));
+
+/** Progresso da cena para a posição do scroll `s` (em telas). */
+function sceneProgress(s: number) {
+  for (let i = 1; i < SCENE_KEYS.length; i++) {
+    const [s1, p1] = SCENE_KEYS[i];
+    if (s <= s1) {
+      const [s0, p0] = SCENE_KEYS[i - 1];
+      return s1 === s0 ? p1 : p0 + ((p1 - p0) * (s - s0)) / (s1 - s0);
+    }
+  }
+  return STOP.done;
+}
 
 /**
- * Liga um AwarenessScene com ganchos (o `live` do palco desktop, layout `wide`, ou a camada
- * `overlay` de um quadro mobile, layout `compact`) à geometria de awarenessScene(): queries e
- * setters uma vez; `render` só escreve transform/opacity.
+ * Liga um AwarenessScene `live` (o do palco desktop, layout `wide`, ou o da narrativa mobile, layout
+ * `compact`) à geometria de awarenessScene(): queries e setters uma vez; `render` só escreve
+ * transform/opacity.
  */
 export function bindAwarenessScene(scene: HTMLElement, layout: AwarenessOptions['layout']) {
   const pieces = all<HTMLElement>(scene, '[data-awareness-piece]');
@@ -51,7 +94,8 @@ export function bindAwarenessScene(scene: HTMLElement, layout: AwarenessOptions[
 
     /** Desenha o quadro do progresso 0–1 e devolve a cena calculada. */
     render(p: number) {
-      const s = awarenessScene(p, { layout, round: false });
+      // A proporção medida entra na geometria: peças medem % da largura, posições % da altura.
+      const s = awarenessScene(p, { layout, aspect: height / width, round: false });
 
       s.pieces.forEach((piece, i) => {
         const set = pieceSetters[i];
@@ -87,13 +131,12 @@ export function enableAwarenessScene(): (() => void) | null {
   if (!section || !pin || !scene || !stage || !darkLayer || !stinger || !bar) return null;
 
   const chapters = all<HTMLElement>(pin, '[data-awareness-chapter]');
-  const dots = all<HTMLElement>(pin, '[data-awareness-dot]');
   const panel = (name: string) => pin.querySelector<HTMLElement>(`[data-awareness-panel="${name}"]`);
   const panelEls = {
     intro: panel('intro'),
-    s1: panel('stat-1'),
-    s2: panel('stat-2'),
-    s3: panel('stat-3'),
+    stat1: panel('stat-1'),
+    stat2: panel('stat-2'),
+    stat3: panel('stat-3'),
     guide: panel('guide'),
     act: panel('act'),
   };
@@ -113,7 +156,6 @@ export function enableAwarenessScene(): (() => void) | null {
   const stageDark = classCache(stage, 'is-dark');
   const pinDark = classCache(pin, 'is-dark');
   const chapterCurrent = chapters.map((el) => classCache(el, 'is-current'));
-  const dotOn = dots.map((el) => classCache(el, 'is-on'));
 
   const showPanel = (key: keyof typeof panels, opacity: number) => {
     panelSetters[key].opacity(opacity);
@@ -123,41 +165,41 @@ export function enableAwarenessScene(): (() => void) | null {
   const controller: SceneController = {
     measure: view.measure,
 
-    render(p) {
-      const s = view.render(p);
+    render(u) {
+      const s = u * SCREENS;
+      const scene = view.render(sceneProgress(s));
 
       // Único momento escuro: a camada verde sobe e desce só com opacity; a tinta clara é
       // alternada uma vez ao passar de 50%.
-      darkOpacity(s.dark);
-      const dark = s.dark > 0.5;
+      darkOpacity(scene.dark);
+      const dark = scene.dark > 0.5;
       sceneDark(dark);
       stageDark(dark);
       pinDark(dark);
 
-      showPanel('intro', p <= 0.06 ? 1 : windowOf(p, -1, 0.08));
-      showPanel('s1', windowOf(p, 0.1, 0.19));
-      showPanel('s2', windowOf(p, 0.19, 0.28));
-      showPanel('s3', windowOf(p, 0.28, 0.37));
-      showPanel('guide', windowOf(p, 0.54, 0.73));
-      showPanel('act', windowOf(p, 0.75, 9));
+      showPanel('intro', windowOf(s, WINDOWS.intro));
+      showPanel('stat1', windowOf(s, WINDOWS.stat1));
+      showPanel('stat2', windowOf(s, WINDOWS.stat2));
+      showPanel('stat3', windowOf(s, WINDOWS.stat3));
+      showPanel('guide', windowOf(s, WINDOWS.guide));
+      showPanel('act', windowOf(s, WINDOWS.act));
 
-      const stingerWindow = windowOf(p, 0.39, 0.51);
+      const stingerWindow = windowOf(s, WINDOWS.stinger);
       stingerOpacity(stingerWindow);
       stingerScale(0.96 + stingerWindow * 0.04);
 
-      const chapter = p < 0.38 ? 0 : p < 0.53 ? 1 : p < 0.74 ? 2 : 3;
+      const chapter = s < 3.5 ? 0 : s < 4.5 ? 1 : s < WINDOWS.act[0] ? 2 : 3;
       chapters.forEach((_, i) => chapterCurrent[i](i === chapter));
-      dots.forEach((_, i) => dotOn[i](p >= 0.77 + i * 0.045));
 
-      barScale(p);
+      barScale(u);
     },
 
     reset() {
       view.reset();
       gsap.set([...Object.values(panels), darkLayer, stinger, bar], { clearProps: 'all' });
-      [sceneDark, stageDark, pinDark, ...chapterCurrent, ...dotOn].forEach((set) => set(false));
+      [sceneDark, stageDark, pinDark, ...chapterCurrent].forEach((set) => set(false));
     },
   };
 
-  return pinScene({ section, pin, scrollScreens: SCROLL_SCREENS, controller });
+  return pinScene({ section, pin, scrollScreens: SCREENS, controller });
 }

@@ -7,7 +7,7 @@
  * src/scripts/scrollytelling/awareness.ts. Os dados ambientais vêm de src/data/verified.ts, os
  * mesmos objetos do fallback estático (Awareness.astro): nada é digitado duas vezes.
  */
-import { awarenessChapters, disposalGroups, guide } from '../data/content';
+import { awarenessChapters, awarenessHandoff, disposalGroups, guide } from '../data/content';
 import { awarenessStats } from '../data/verified';
 import AwarenessScene from './AwarenessScene.astro';
 ---
@@ -70,16 +70,10 @@ import AwarenessScene from './AwarenessScene.astro';
           <span class="pending apanel__guide-pending">{guide.pending}</span>
         </div>
 
-        <!-- Pistas visuais para as ações, que continuam em HTML normal logo abaixo. -->
-        <div class="apanel" data-awareness-panel="act">
-          <p class="apanel__title">Ações práticas</p>
-          <ol class="adots">
-            <li data-awareness-dot>1</li>
-            <li data-awareness-dot>2</li>
-            <li data-awareness-dot>3</li>
-            <li data-awareness-dot>4</li>
-          </ol>
-          <p class="apanel__hint">Quatro gestos, logo abaixo. ↓</p>
+        <!-- Transição curta: sem etapa de scroll própria; as ações reais são o HTML logo abaixo do palco. -->
+        <div class="apanel apanel--handoff" data-awareness-panel="act">
+          <p class="apanel__title">{awarenessHandoff}</p>
+          <p class="apanel__arrow" aria-hidden="true">↓</p>
         </div>
       </div>
     </div>
@@ -116,7 +110,8 @@ import AwarenessScene from './AwarenessScene.astro';
     will-change: opacity;
   }
 
-  /* Painéis de texto à esquerda; todos na mesma célula e trocados por opacity/transform. */
+  /* Painéis de texto à esquerda; todos na mesma célula e trocados por opacity/transform (nunca dois
+     à vista ao mesmo tempo: as janelas de awareness.ts não se sobrepõem). */
   .awareness-motion__layout {
     position: absolute;
     inset: 0;
@@ -271,27 +266,11 @@ import AwarenessScene from './AwarenessScene.astro';
     color: var(--color-text-muted);
   }
 
-  .adots {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .adots li {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    background: var(--color-green-900);
-    color: var(--color-white);
-    font-size: var(--text-sm);
+  .apanel__arrow {
+    color: var(--color-teal-700);
+    font-size: 2.5rem;
     font-weight: var(--weight-bold);
-    opacity: 0.25;
-    transition: opacity var(--duration-base) var(--ease-standard);
-  }
-
-  .adots li.is-on {
-    opacity: 1;
+    line-height: 1;
   }
 
   /* "Fora é apenas outro lugar.": grande presença tipográfica, único momento escuro. */
