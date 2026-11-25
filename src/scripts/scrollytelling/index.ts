@@ -3,8 +3,8 @@
  *
  * As duas cenas (O que fazemos e Conscientização) existem primeiro como HTML estático completo.
  * Este arquivo só decide se vale carregar o motor de animação: prefers-reduced-motion:
- * no-preference, em qualquer largura (desktop >= 860px: pin + scrub; mobile < 860px: motion leve
- * sem pin). Com reduced-motion ou sem JS o GSAP nunca é baixado e o visitante fica com a
+ * no-preference, em qualquer largura (desktop >= 860px: pin + scrub; mobile < 860px: sem pin,
+ * quadros locais em O que fazemos e uma narrativa com palco sticky em Conscientização). Com reduced-motion ou sem JS o GSAP nunca é baixado e o visitante fica com a
  * sequência estática. Se o carregamento ou a inicialização falhar, o estático também continua (a
  * camada animada só aparece depois de inicializar).
  *
@@ -15,6 +15,9 @@ const QUERIES = {
   desktop: '(min-width: 860px) and (prefers-reduced-motion: no-preference)',
   // Complemento exato de min-width: 860px (sem a fresta de larguras fracionárias de max-width: 859px).
   mobile: '(width < 860px) and (prefers-reduced-motion: no-preference)',
+  // Narrativa mobile de Conscientização: precisa de um palco fixo + área de leitura; em telas muito
+  // baixas (celular deitado) vale a versão estática, que rola normalmente.
+  story: '(width < 860px) and (min-height: 521px) and (prefers-reduced-motion: no-preference)',
 };
 
 const mql = window.matchMedia('(prefers-reduced-motion: no-preference)');

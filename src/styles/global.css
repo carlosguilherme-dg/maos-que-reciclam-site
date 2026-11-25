@@ -367,6 +367,14 @@ ol {
   padding-block: 0;
 }
 
+/*
+ * Narrativa mobile de Conscientização (data-motion="story"): a camada estática sai da vista (regra
+ * mais abaixo, junto com a do desktop) e entra <AwarenessStory>, um palco sticky + texto em fluxo.
+ */
+[data-motion='story'] {
+  position: relative;
+}
+
 [data-motion='on'] .motion {
   position: relative;
   display: block;
@@ -375,7 +383,8 @@ ol {
   overflow: hidden;
 }
 
-[data-motion='on'] > [data-motion-static] {
+[data-motion='on'] > [data-motion-static],
+[data-motion='story'] > [data-motion-static] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -424,7 +433,7 @@ ol {
 }
 
 /*
- * Scrollytelling mobile (< 860px, no-preference): sem pin e sem mudar o layout. Cada quadro
+ * Scrollytelling mobile de "O que fazemos" (< 860px, no-preference): sem pin e sem mudar o layout. Cada quadro
  * estático ([data-motion-frame]) traz uma camada live ([data-motion-live], aria-hidden) que só
  * aparece quando o script marca a seção com data-motion="mobile". O quadro estático continua no
  * lugar (dá a altura e a descrição acessível), apenas transparente.

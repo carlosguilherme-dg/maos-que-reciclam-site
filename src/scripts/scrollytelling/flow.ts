@@ -25,8 +25,9 @@ export function bindFlowScene(scene: HTMLElement) {
   const end = scene.querySelector<HTMLElement>('[data-flow-end]');
   if (!traveler || !bag || !end) return null;
 
-  // Origem: o centro de cada peça/lote fica em (0,0) e é movido por x/y em px.
-  gsap.set([...pieces, ...bales], { xPercent: -50, yPercent: -50 });
+  // Origem: o centro de cada peça/lote fica em (0,0) e é movido por x/y em px. x/y entram juntos com
+  // o centro: sem isso o GSAP herda do CSS estático uma translação residual e o lote sai do lugar.
+  gsap.set([...pieces, ...bales], { x: 0, y: 0, xPercent: -50, yPercent: -50 });
 
   const pieceSetters = pieces.map((el) => ({
     x: setter(el, 'x', 'px'),
@@ -34,7 +35,11 @@ export function bindFlowScene(scene: HTMLElement) {
     rotation: setter(el, 'rotation', 'deg'),
     opacity: setter(el, 'opacity'),
   }));
-  const baleSetters = bales.map((el) => ({ x: setter(el, 'x', 'px'), opacity: setter(el, 'opacity') }));
+  const baleSetters = bales.map((el) => ({
+    x: setter(el, 'x', 'px'),
+    y: setter(el, 'y', 'px'),
+    opacity: setter(el, 'opacity'),
+  }));
   const travelerRotation = setter(traveler, 'rotation', 'deg');
   const travelerOpacity = setter(traveler, 'opacity');
   const bagOpacity = setter(bag, 'opacity');
@@ -66,6 +71,7 @@ export function bindFlowScene(scene: HTMLElement) {
       });
       s.bales.forEach((bale, i) => {
         baleSetters[i].x((bale.x * width) / 100);
+        baleSetters[i].y((bale.y * height) / 100);
         baleSetters[i].opacity(bale.opacity * leaving);
       });
       bagOpacity(s.bagOpacity);

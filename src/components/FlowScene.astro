@@ -65,7 +65,11 @@ const show = (opacity: number) => live || opacity > 0.02;
     scene.bales.map(
       (bale) =>
         show(bale.opacity) && (
-          <div class="flow__bale" style={`--x:${bale.x}%;--o:${bale.opacity}`} data-flow-bale={live ? '' : undefined} />
+          <div
+            class="flow__bale"
+            style={`--x:${bale.x}%;--y:${bale.y}%;--w:${bale.w}%;--h:${bale.h}%;--o:${bale.opacity}`}
+            data-flow-bale={live ? '' : undefined}
+          />
         ),
     )
   }
@@ -187,17 +191,42 @@ const show = (opacity: number) => live || opacity > 0.02;
     white-space: nowrap;
   }
 
+  /*
+   * Lote: recipiente ABERTO em cima (lados e fundo). Posição e tamanho vêm de FLOW_BALE em
+   * src/lib/scenes.ts, a mesma geometria que posiciona as peças dentro dele. As peças são irmãs (não
+   * filhas) do lote e se movem por transform; por isso a contenção é garantida pela geometria, não
+   * por recorte: nenhuma posição final nem trajetória de descida sai de [x ± w/2] × [y - h/2, y + h/2].
+   */
   .flow__bale {
     position: absolute;
     left: var(--x);
-    top: 56.6%;
-    width: 10%;
-    height: 16%;
-    border-radius: 8px;
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    border: 1.5px solid color-mix(in srgb, var(--color-green-900) 45%, transparent);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
     background: rgb(255 255 255 / 0.6);
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-green-900) 45%, transparent);
     opacity: var(--o);
     transform: translate(-50%, -50%);
+  }
+
+  /* Boca do lote: duas abas curtas que dão leitura de recipiente aberto. */
+  .flow__bale::before,
+  .flow__bale::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 22%;
+    border-top: 1.5px solid color-mix(in srgb, var(--color-green-900) 45%, transparent);
+  }
+
+  .flow__bale::before {
+    left: -1.5px;
+  }
+
+  .flow__bale::after {
+    right: -1.5px;
   }
 
   .flow__piece {
@@ -275,12 +304,9 @@ const show = (opacity: number) => live || opacity > 0.02;
   .flow--live .flow__piece,
   .flow--live .flow__bale {
     left: 0;
+    top: 0;
     transform: none;
     will-change: transform, opacity;
-  }
-
-  .flow--live .flow__piece {
-    top: 0;
   }
 
   .flow--live .flow__bag,

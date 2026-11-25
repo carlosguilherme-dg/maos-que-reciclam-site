@@ -1,0 +1,299 @@
+---
+/**
+ * Narrativa ANIMADA de Conscientização no mobile (< 860px, no-preference, altura >= 521px). Camada
+ * puramente visual e aria-hidden: todo o texto aqui já existe no HTML estático (fonte semântica) e
+ * as ações práticas continuam como HTML normal logo depois. Invisível até o script marcar a seção
+ * com data-motion="story" (ver global.css). Ganchos data-story-* / data-awareness-* são usados por
+ * src/scripts/scrollytelling/story.ts. Os dados vêm de src/data/verified.ts (os mesmos objetos do
+ * fallback estático e do palco desktop).
+ *
+ * Estrutura: UM palco (`story__stage`, position: sticky) com a única ilustração, e os momentos
+ * (`story__beat`) em fluxo normal logo abaixo. O texto rola por baixo do palco; a ilustração
+ * persiste e evolui. O palco só é fixo dentro de `.story`: acaba junto com a narrativa.
+ */
+import { awarenessHandoff, disposalGroups, guide } from '../data/content';
+import { awarenessStats } from '../data/verified';
+import AwarenessScene from './AwarenessScene.astro';
+---
+
+<div class="story" data-awareness-story aria-hidden="true">
+  <div class="story__stage" data-story-stage>
+    <div class="story__dark" data-story-dark></div>
+    <div class="story__scene">
+      <AwarenessScene live layout="compact" />
+    </div>
+  </div>
+
+  <div class="story__beats">
+    <div class="beat beat--intro">
+      <p class="eyebrow">Conscientização</p>
+      <p class="beat__title">Tudo o que jogamos fora vai para algum lugar.</p>
+      <p class="beat__hint">Continue rolando e acompanhe para onde.</p>
+    </div>
+
+    {
+      awarenessStats.map((stat, i) => (
+        <div class="beat beat--stat" data-story-beat={`stat-${i + 1}`}>
+          <p class="beat__stat">
+            <span>{stat.value}</span>
+            {stat.unit && <span class="beat__unit"> {stat.unit}</span>}
+          </p>
+          <p class="beat__statement">{stat.meaning}</p>
+          <p class="beat__source">
+            Ano-base {stat.year} · Fonte: {stat.source}
+          </p>
+        </div>
+      ))
+    }
+
+    <!-- Único momento escuro: a banda é verde por si; o palco escurece em sincronia (opacity). -->
+    <div class="beat beat--turn" data-story-beat="fora">
+      <p class="beat__turn" data-story-stinger>Fora é apenas outro lugar.</p>
+    </div>
+
+    <div class="beat beat--guide" data-story-beat="guide">
+      <p class="eyebrow">{guide.eyebrow}</p>
+      <p class="beat__subtitle">{guide.title}</p>
+      <p class="beat__lead">{guide.lead}</p>
+      <ul class="sguide">
+        {
+          disposalGroups.map((group) => (
+            <li class={`sgroup sgroup--${group.kind}`}>
+              <span class="sgroup__glyph" />
+              <div>
+                <p class="sgroup__title">{group.title}</p>
+                <p class="sgroup__text">
+                  {group.items} {group.text}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="sinhouse">
+        <p class="sinhouse__title">{guide.inhouse.title}</p>
+        <p>{guide.inhouse.text}</p>
+        <span class="pending">{guide.inhouse.pending}</span>
+      </div>
+      <span class="pending">{guide.pending}</span>
+    </div>
+
+    <!-- Transição curta, sem etapa de scroll própria: logo abaixo, as ações reais (HTML normal). -->
+    <div class="beat beat--handoff">
+      <p class="beat__handoff">{awarenessHandoff}</p>
+      <p class="beat__arrow">↓</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .story {
+    display: none;
+    /* Altura do palco: acompanha a tela, sem comer a área de leitura em telas baixas. */
+    --stage-h: clamp(13rem, 40svh, 22rem);
+    --read-h: calc(100svh - var(--header-height) - var(--stage-h));
+  }
+
+  :global([data-motion='story']) .story {
+    display: block;
+  }
+
+  /* ---------- Palco fixo (a única ilustração) ---------- */
+
+  .story__stage {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    height: var(--stage-h);
+    overflow: hidden;
+    background: var(--color-paper);
+    box-shadow: 0 1px 0 var(--color-border-strong);
+  }
+
+  .story__dark {
+    position: absolute;
+    inset: 0;
+    background: var(--color-green-900);
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  /* Quadro 4:3 contido no palco: nunca mais alto que ele e nunca mais largo que a tela. */
+  .story__scene {
+    position: relative;
+    width: min(100%, calc(var(--stage-h) * 4 / 3));
+    aspect-ratio: 4 / 3;
+  }
+
+  /* ---------- Momentos (texto em fluxo normal, por baixo do palco) ---------- */
+
+  .beat {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+    justify-items: start;
+    padding: 2rem var(--gutter);
+    will-change: transform, opacity;
+  }
+
+  /* Cada dado ocupa a área de leitura inteira: o próximo só começa depois que este foi lido. */
+  .beat--stat,
+  .beat--guide {
+    min-height: calc(var(--read-h) * 0.6);
+  }
+
+  .beat__title {
+    font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3rem);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-title);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .beat__hint,
+  .beat__source {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .beat__stat {
+    font-size: clamp(3rem, 2.2rem + 4vw, 4.5rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  .beat__unit {
+    font-size: 0.34em;
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+  }
+
+  .beat__statement {
+    font-size: 1.1875rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+  }
+
+  /* Momento escuro: banda verde sob o palco; a frase é o centro dela. */
+  .beat--turn {
+    place-items: center;
+    align-content: center;
+    min-height: calc(var(--read-h) * 1.1);
+    background: var(--color-green-900);
+    color: var(--color-on-dark);
+    will-change: auto;
+  }
+
+  .beat__turn {
+    max-width: 9em;
+    font-size: clamp(2.75rem, 1.8rem + 6vw, 5rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.035em;
+    line-height: 0.96;
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- Guia ---------- */
+
+  .beat__subtitle {
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-title);
+    line-height: 1.05;
+  }
+
+  .beat__lead {
+    color: var(--color-text-muted);
+    line-height: 1.45;
+  }
+
+  .sguide {
+    align-self: stretch;
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .sgroup {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 0 0.75rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--color-border-strong);
+    line-height: 1.4;
+  }
+
+  .sgroup__title {
+    font-weight: var(--weight-bold);
+  }
+
+  .sgroup__text {
+    color: var(--color-text-muted);
+  }
+
+  .sgroup__glyph {
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: 0.3rem;
+    border-radius: 50%;
+    background: var(--illus-plastic);
+  }
+
+  .sgroup--organic .sgroup__glyph {
+    background: var(--illus-organic);
+    border-radius: 55% 45% 50% 40%;
+  }
+
+  .sgroup--waste .sgroup__glyph {
+    height: 0.75rem;
+    background: var(--illus-waste);
+    border-radius: 2px;
+  }
+
+  .sinhouse {
+    display: grid;
+    gap: 0.375rem;
+    justify-items: start;
+    align-self: stretch;
+    padding: 0.75rem 1rem;
+    border: 1.5px dashed var(--color-teal-700);
+    border-radius: 6px;
+    background: var(--color-white);
+    line-height: 1.4;
+  }
+
+  .sinhouse__title {
+    font-weight: var(--weight-bold);
+  }
+
+  .sinhouse p:not(.sinhouse__title) {
+    color: var(--color-text-muted);
+  }
+
+  /* ---------- Transição para as ações ---------- */
+
+  .beat--handoff {
+    padding-block: 1.5rem 0.5rem;
+    will-change: auto;
+  }
+
+  .beat__handoff {
+    font-size: clamp(2rem, 1.5rem + 3vw, 3rem);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.028em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .beat__arrow {
+    color: var(--color-teal-700);
+    font-size: 2rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+  }
+</style>
