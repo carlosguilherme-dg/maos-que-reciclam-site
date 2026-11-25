@@ -32,10 +32,14 @@ const year = new Date().getFullYear();
               <time datetime={institution.formalizedAt}>{institution.formalizedDisplay}</time>
             </dd>
           </div>
-          <div>
-            <dt>{institution.presidentRole}</dt>
-            <dd>{institution.presidentName}</dd>
-          </div>
+          {
+            institution.presidentName && (
+              <div>
+                <dt>{institution.presidentRole}</dt>
+                <dd>{institution.presidentName}</dd>
+              </div>
+            )
+          }
           <div>
             <dt>Local</dt>
             <dd>{institution.locationDisplay}</dd>

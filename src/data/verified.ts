@@ -29,7 +29,11 @@ export const institution = {
   formalizedAt: '2025-09-09',
   formalizedDisplay: '09/09/2025',
   formalizedLong: '9 de setembro de 2025',
-  presidentName: '[nome removido]',
+  /**
+   * Nome da presidência: OCULTO por ora (`null`) até haver autorização para divulgar. Para voltar a
+   * exibir, preencha com o nome completo (ex.: 'Nome Sobrenome'); o rodapé mostra a linha sozinho.
+   */
+  presidentName: null as string | null,
   presidentRole: 'Presidente',
   city: 'Uberlândia',
   state: 'MG',

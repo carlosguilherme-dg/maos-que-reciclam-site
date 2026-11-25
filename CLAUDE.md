@@ -47,7 +47,7 @@ Backend, banco de dados, autenticação, CMS, formulário persistente, meios de 
 Sem suíte extensa nem ciclos repetidos de teste. Ao fim de uma tarefa, rodar uma vez cada: `npm run check` e `npm run build`. Corrigir e repetir só o comando que falhou.
 
 ## Fatos confirmados (fonte única: `institution` em `src/data/verified.ts`)
-Nome público **Mãos que Reciclam** (sem "ONG" nem "Brasil" no nome); comunicação como **ONG**; razão social Associação dos Catadores e Recicladores Mãos que Reciclam; CNPJ 62.629.333/0001-31; formalização em 09/09/2025; presidente [nome removido]; Uberlândia/MG. Aparecem como reais, com ou sem `demoMode`. Não duplicar esses valores em outros arquivos; endereço, telefone, e-mail e natureza jurídica continuam não confirmados.
+Nome público **Mãos que Reciclam** (sem "ONG" nem "Brasil" no nome); comunicação como **ONG**; razão social Associação dos Catadores e Recicladores Mãos que Reciclam; CNPJ 62.629.333/0001-31; formalização em 09/09/2025; Uberlândia/MG. O nome da presidência está oculto de propósito (`presidentName: null`, aguardando autorização); preencher em `verified.ts` o devolve ao rodapé. Aparecem como reais, com ou sem `demoMode`. Não duplicar esses valores em outros arquivos; endereço, telefone, e-mail e natureza jurídica continuam não confirmados.
 
 ## Pendências de confirmação da ONG
 Conteúdo abaixo **não** pode aparecer como fato; deve estar marcado com `.pending`/mock:
