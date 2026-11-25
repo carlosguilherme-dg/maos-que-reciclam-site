@@ -1,0 +1,10 @@
+{
+  // Publicação no Cloudflare Workers (somente arquivos estáticos). O build do Astro gera ./dist e o
+  // Cloudflare serve essa pasta; não há código de servidor. O "name" precisa ser igual ao nome do
+  // projeto no painel da Cloudflare.
+  "name": "maos-que-reciclam-site",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
